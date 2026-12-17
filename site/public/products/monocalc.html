@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add('js')</script>
+<title>MonoCalc | 퍼센트 계산기, 할인율, 증감률, 부가세 | 모노랩스</title>
+<meta name="description" content="전체의 몇 퍼센트, 백분율, 증감률, 할인가, 부가세 10%를 숫자를 넣는 즉시 계산하는 무료 웹 도구입니다. 설치와 가입 없이 브라우저에서 바로 씁니다.">
+<link rel="canonical" href="https://monolabs.kr/products/monocalc.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="모노랩스">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://monolabs.kr/products/monocalc.html">
+<meta property="og:title" content="MonoCalc | 퍼센트 계산기, 할인율, 증감률, 부가세 | 모노랩스">
+<meta property="og:description" content="전체의 몇 퍼센트, 백분율, 증감률, 할인가, 부가세 10%를 숫자를 넣는 즉시 계산하는 무료 웹 도구입니다. 설치와 가입 없이 브라우저에서 바로 씁니다.">
+<meta property="og:image" content="https://monolabs.kr/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="모노는 하나라는 뜻입니다. 모노랩스">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f4f5">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1114">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/wanted-core.e6ac65f473.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/style.css">
+<script type="module" src="/assets/calc.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"MonoCalc","url":"https://monolabs.kr/products/monocalc.html","description":"퍼센트, 백분율, 증감률, 할인가, 부가세를 즉시 계산하는 무료 웹 도구","inLanguage":"ko","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"모노랩스","url":"https://monolabs.kr/"},"operatingSystem":"Web","applicationCategory":"UtilitiesApplication"}</script>
+</head>
+<body class="sub">
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="top">
+  <a class="brand" href="/"><svg class="logo" viewBox="0 0 54 54" aria-hidden="true"><rect x="0" y="0" width="16" height="16" rx="3.6"/><rect x="19" y="0" width="16" height="16" rx="3.6"/><rect x="38" y="0" width="16" height="16" rx="3.6"/><rect x="0" y="19" width="16" height="16" rx="3.6"/><rect x="19" y="19" width="16" height="16" rx="3.6" class="on"/><rect x="38" y="19" width="16" height="16" rx="3.6"/><rect x="0" y="38" width="16" height="16" rx="3.6"/><rect x="19" y="38" width="16" height="16" rx="3.6"/><rect x="38" y="38" width="16" height="16" rx="3.6"/></svg><span>모노랩스</span></a>
+  <nav aria-label="주요 메뉴"><a href="/#products">도구</a><a href="/support.html">지원</a><a href="/privacy-policy.html">개인정보</a></nav>
+</header>
+<main id="main" tabindex="-1">
+<header class="lead"><h1>MonoCalc</h1><p>숫자를 넣으면 퍼센트를 바로 셈합니다. 결과를 누르면 복사됩니다.</p></header>
+<noscript><p class="nojs">이 도구는 브라우저 안에서 계산하기 때문에 JavaScript를 켜야 쓸 수 있습니다.</p></noscript>
+<div class="calcs">
+<section class="calc"><div><h2>할인가</h2><p>89,000원에서 23% 할인하면?</p></div><div class="fields"><div><label for="dcPrice">정가</label><input id="dcPrice" type="number" step="any" inputmode="decimal" placeholder="89000" autocomplete="off"></div><div><label for="dcRate">할인율 (%)</label><input id="dcRate" type="number" step="any" inputmode="decimal" placeholder="23" autocomplete="off"></div></div><div class="outs"><p><span>할인가</span><button type="button" class="out" id="dcResult" disabled>–</button></p><p><span>아낀 금액</span><button type="button" class="out" id="dcSaved" disabled>–</button></p></div></section>
+<section class="calc"><div><h2>전체의 몇 퍼센트</h2><p>1,500,000원의 15%는 얼마?</p></div><div class="fields"><div><label for="pvBase">기준값</label><input id="pvBase" type="number" step="any" inputmode="decimal" placeholder="1500000" autocomplete="off"></div><div><label for="pvPercent">퍼센트 (%)</label><input id="pvPercent" type="number" step="any" inputmode="decimal" placeholder="15" autocomplete="off"></div></div><div class="outs"><p><span>결과</span><button type="button" class="out" id="pvResult" disabled>–</button></p></div></section>
+<section class="calc"><div><h2>몇 퍼센트인지</h2><p>30은 240의 몇 %?</p></div><div class="fields"><div><label for="prPart">부분값</label><input id="prPart" type="number" step="any" inputmode="decimal" placeholder="30" autocomplete="off"></div><div><label for="prWhole">전체값</label><input id="prWhole" type="number" step="any" inputmode="decimal" placeholder="240" autocomplete="off"></div></div><div class="outs"><p><span>결과</span><button type="button" class="out" id="prResult" disabled>–</button></p></div></section>
+<section class="calc"><div><h2>증감률</h2><p>85,000원이 102,000원이 되면 몇 % 변한 걸까?</p></div><div class="fields"><div><label for="chBefore">이전값</label><input id="chBefore" type="number" step="any" inputmode="decimal" placeholder="85000" autocomplete="off"></div><div><label for="chAfter">이후값</label><input id="chAfter" type="number" step="any" inputmode="decimal" placeholder="102000" autocomplete="off"></div></div><div class="outs"><p><span>변화율</span><button type="button" class="out" id="chResult" disabled>–</button></p><p><span>차이</span><button type="button" class="out" id="chDiff" disabled>–</button></p></div></section>
+<section class="calc"><div><h2>부가세 10%</h2><p>공급가액에 부가세를 붙이거나, 합계에서 거꾸로 뗍니다. 원 단위 반올림 기준입니다. 세금계산서를 발행할 때는 회계 기준을 확인하세요.</p></div><div class="fields"><fieldset class="seg"><legend class="sr">계산 방향</legend><label><input type="radio" name="vat" value="add" checked><span>부가세 붙이기</span></label><label><input type="radio" name="vat" value="extract"><span>부가세 떼기</span></label></fieldset><div class="full"><label for="vatAmount" id="vatIn">공급가액</label><input id="vatAmount" type="number" step="any" inputmode="decimal" placeholder="1000000" autocomplete="off"></div></div><div class="outs"><p><span id="vatOut">합계 금액</span><button type="button" class="out" id="vatResult" disabled>–</button></p><p><span>부가세</span><button type="button" class="out" id="vatTax" disabled>–</button></p></div></section>
+</div>
+<p class="said float" id="said" role="status"></p>
+<section class="row"><h2>이럴 때 씁니다</h2><div><ul class="dots"><li>세일 가격, 쿠폰 할인율이 맞는지 확인할 때</li><li>매출이나 조회수의 증감률을 보고서에 쓸 때</li><li>견적서의 부가세 포함, 제외 금액을 계산할 때</li><li>시험 점수, 목표 달성률 등 백분율이 필요할 때</li></ul></div></section>
+<section class="row"><h2>숫자는 여기에만</h2><div><p>입력한 숫자는 서버로 전송되지 않습니다. 모든 계산은 지금 이 브라우저 안에서만 이루어지고, 페이지를 닫으면 남지 않습니다.</p></div></section>
+</main>
+<footer class="foot"><div><a href="/">모노랩스</a><a href="/support.html">지원</a><a href="/privacy-policy.html">개인정보 처리방침</a><a href="https://www.threads.com/@monolabs.kr" rel="noopener">Threads</a><a href="https://www.instagram.com/monolabs.kr/" rel="noopener">Instagram</a></div><p>© 2026 모노랩스</p></footer>
+</body>
+</html>

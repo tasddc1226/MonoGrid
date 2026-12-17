@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add('js')</script>
+<title>MonoText | 글자수 세기, 바이트 계산 | 모노랩스</title>
+<meta name="description" content="자기소개서, 앱스토어 설명, SNS 문구를 붙여 넣으면 글자수, 공백 제외 글자수, UTF-8 바이트, 단어수, 줄수를 바로 세는 무료 웹 도구입니다.">
+<link rel="canonical" href="https://monolabs.kr/products/monotext.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="모노랩스">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://monolabs.kr/products/monotext.html">
+<meta property="og:title" content="MonoText | 글자수 세기, 바이트 계산 | 모노랩스">
+<meta property="og:description" content="자기소개서, 앱스토어 설명, SNS 문구를 붙여 넣으면 글자수, 공백 제외 글자수, UTF-8 바이트, 단어수, 줄수를 바로 세는 무료 웹 도구입니다.">
+<meta property="og:image" content="https://monolabs.kr/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="모노는 하나라는 뜻입니다. 모노랩스">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f4f5">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1114">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/wanted-core.e6ac65f473.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/style.css">
+<script type="module" src="/assets/text.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"MonoText","url":"https://monolabs.kr/products/monotext.html","description":"글자수와 바이트를 바로 세는 무료 웹 도구","inLanguage":"ko","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"모노랩스","url":"https://monolabs.kr/"},"operatingSystem":"Web","applicationCategory":"UtilitiesApplication"}</script>
+</head>
+<body class="sub">
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="top">
+  <a class="brand" href="/"><svg class="logo" viewBox="0 0 54 54" aria-hidden="true"><rect x="0" y="0" width="16" height="16" rx="3.6"/><rect x="19" y="0" width="16" height="16" rx="3.6"/><rect x="38" y="0" width="16" height="16" rx="3.6"/><rect x="0" y="19" width="16" height="16" rx="3.6"/><rect x="19" y="19" width="16" height="16" rx="3.6" class="on"/><rect x="38" y="19" width="16" height="16" rx="3.6"/><rect x="0" y="38" width="16" height="16" rx="3.6"/><rect x="19" y="38" width="16" height="16" rx="3.6"/><rect x="38" y="38" width="16" height="16" rx="3.6"/></svg><span>모노랩스</span></a>
+  <nav aria-label="주요 메뉴"><a href="/#products">도구</a><a href="/support.html">지원</a><a href="/privacy-policy.html">개인정보</a></nav>
+</header>
+<main id="main" tabindex="-1">
+<header class="lead"><h1>MonoText</h1><p>붙여 넣으면 글자 수와 바이트를 바로 셉니다.</p></header>
+<noscript><p class="nojs">이 도구는 브라우저 안에서 계산하기 때문에 JavaScript를 켜야 쓸 수 있습니다.</p></noscript>
+<section class="tool text" aria-label="글자 수 세기">
+  <div>
+    <label for="text">세어 볼 글</label>
+    <textarea id="text" rows="6" spellcheck="false" autocomplete="off" placeholder="여기에 글을 붙여 넣으세요."></textarea>
+    <div class="bar"><label class="check"><input type="checkbox" id="trim">앞뒤 공백 빼고 세기</label><span><button type="button" class="soft" id="copy">복사</button><button type="button" class="soft" id="clear">지우기</button></span></div>
+    <p class="said" id="said" role="status"></p>
+  </div>
+  <div>
+    <p class="sum"><strong id="chars">0</strong>자</p>
+    <dl class="stats"><div><dt>공백 제외</dt><dd id="nospace">0</dd></div><div><dt>UTF-8 바이트</dt><dd id="bytes">0</dd></div><div><dt>단어</dt><dd id="words">0</dd></div><div><dt>줄</dt><dd id="lines">0</dd></div><div><dt>문단</dt><dd id="paras">0</dd></div><div><dt>예상 읽기 시간</dt><dd id="time">0</dd></div></dl>
+    <div class="goal"><label for="limit">목표 글자수</label><input id="limit" type="number" inputmode="numeric" min="1" step="1" value="1000" autocomplete="off">
+    <div class="meter" id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p id="left">0 / 1,000자</p></div>
+  </div>
+</section>
+<section class="row"><h2>이럴 때 씁니다</h2><div><ul class="dots"><li>자기소개서, 과제, 지원서의 글자수 제한을 확인할 때</li><li>앱스토어, 플레이스토어 설명문의 길이를 점검할 때</li><li>UTF-8 바이트 제한이 있는 입력 칸을 채울 때</li><li>앞뒤 공백을 정리해 바로 복사할 때</li></ul></div></section>
+<section class="row"><h2>글은 여기에만</h2><div><p>입력한 텍스트는 서버로 전송되지 않습니다. 모든 계산은 지금 이 브라우저 안에서만 이루어지고, 페이지를 닫으면 남지 않습니다.</p></div></section>
+</main>
+<footer class="foot"><div><a href="/">모노랩스</a><a href="/support.html">지원</a><a href="/privacy-policy.html">개인정보 처리방침</a><a href="https://www.threads.com/@monolabs.kr" rel="noopener">Threads</a><a href="https://www.instagram.com/monolabs.kr/" rel="noopener">Instagram</a></div><p>© 2026 모노랩스</p></footer>
+</body>
+</html>
