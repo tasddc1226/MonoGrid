@@ -1,0 +1,150 @@
+{
+  "products": [
+    {
+      "slug": "monogrid",
+      "name": "MonoGrid",
+      "kind": "도구",
+      "tagline": "하루를 한 칸으로 적는 습관 기록 앱",
+      "description": "습관은 세 개까지만 받습니다. 많이 적는 것보다 오래 적는 쪽을 택했습니다. 홈 화면 위젯과 시리로도 적을 수 있습니다.",
+      "platforms": [
+        "iOS"
+      ],
+      "releaseDate": "2026-01",
+      "price": "무료",
+      "detailUrl": "products/monogrid.html",
+      "primaryUrl": "https://apps.apple.com/app/id6758255486",
+      "primaryLabel": "App Store에서 받기",
+      "images": [
+        {
+          "src": "monogrid-year.webp",
+          "width": 1080,
+          "height": 1080,
+          "alt": "MonoGrid의 한 해 화면. 책 읽기, 산책, 물 마시기 세 습관이 초록, 파랑, 주황 칸으로 쌓여 있다.",
+          "caption": "한 해 동안 쌓인 칸. 예시 기록입니다."
+        },
+        {
+          "src": "monogrid-home.webp",
+          "width": 720,
+          "height": 1106,
+          "alt": "MonoGrid의 오늘 화면. 습관 세 개와 완료 표시가 있다.",
+          "caption": "오늘의 습관 세 개. 예시 기록입니다."
+        }
+      ],
+      "cell": {
+        "line": "하루가 한 칸",
+        "try": "grass"
+      }
+    },
+    {
+      "slug": "monotext",
+      "name": "MonoText",
+      "kind": "도구",
+      "tagline": "붙여 넣으면 글자 수를 바로 세는 웹 도구",
+      "description": "자기소개서도, 짧은 소개 글도 붙여 넣으면 바로 셉니다. 공백을 뺀 글자 수와 바이트, 단어와 줄 수까지 함께 보여 줍니다.",
+      "platforms": [
+        "웹"
+      ],
+      "releaseDate": "2026-07-06",
+      "price": "무료",
+      "detailUrl": "products/monotext.html",
+      "primaryUrl": "products/monotext.html",
+      "primaryLabel": "바로 쓰기",
+      "images": [
+        {
+          "src": "monotext.webp",
+          "width": 1400,
+          "height": 883,
+          "alt": "MonoText 화면. 왼쪽에 글을 적는 칸, 오른쪽에 글자 수와 바이트가 있다.",
+          "caption": "왼쪽에 적으면 오른쪽에서 셉니다."
+        }
+      ],
+      "cell": {
+        "line": "한 글자가 한 칸",
+        "try": "text"
+      }
+    },
+    {
+      "slug": "monocalc",
+      "name": "MonoCalc",
+      "kind": "도구",
+      "tagline": "숫자를 넣으면 퍼센트를 바로 셈하는 웹 도구",
+      "description": "할인가, 증감률, 부가세처럼 자주 헷갈리는 셈만 모았습니다. 숫자를 넣으면 바로 답이 나옵니다.",
+      "platforms": [
+        "웹"
+      ],
+      "releaseDate": "2026-07-06",
+      "price": "무료",
+      "detailUrl": "products/monocalc.html",
+      "primaryUrl": "products/monocalc.html",
+      "primaryLabel": "바로 쓰기",
+      "images": [
+        {
+          "src": "monocalc.webp",
+          "width": 1400,
+          "height": 936,
+          "alt": "MonoCalc 화면. 할인가, 퍼센트, 증감률 계산 칸이 있다.",
+          "caption": "넣는 대로 답이 나옵니다."
+        }
+      ],
+      "cell": {
+        "line": "1퍼센트가 한 칸",
+        "try": "percent"
+      }
+    },
+    {
+      "slug": "offside",
+      "name": "OFFSIDE",
+      "nameKo": "오프사이드",
+      "kind": "놀이",
+      "tagline": "고3부터 은퇴까지, 한 선수로 사는 축구 커리어 게임",
+      "description": "훈련과 이적, 갈림길마다 고른 선택으로 커리어가 달라집니다. 설치나 로그인 없이 웹에서 바로 할 수 있고, iOS와 Android 앱도 있습니다.",
+      "platforms": [
+        "웹",
+        "iOS",
+        "Android"
+      ],
+      "releaseDate": null,
+      "price": "무료",
+      "detailUrl": null,
+      "primaryUrl": "https://offside-lab.com",
+      "primaryLabel": "한 선수로 살아 보기",
+      "images": [
+        {
+          "src": "offside-home.webp",
+          "width": 860,
+          "height": 744,
+          "alt": "오프사이드 첫 화면. 이번 생은 축구다, 고3부터 은퇴까지 한 선수로 살아요라는 문장과 시작 단추가 있다.",
+          "caption": "오프사이드의 첫 화면."
+        },
+        {
+          "src": "offside-position.webp",
+          "width": 860,
+          "height": 640,
+          "alt": "오프사이드에서 포지션을 고르는 화면.",
+          "caption": "어떤 자리에서 뛸지 고르며 시작합니다."
+        }
+      ],
+      "cell": {
+        "line": "한 시즌이 한 칸",
+        "try": "season"
+      }
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-01",
+      "title": "MonoGrid 1.0.0",
+      "text": "습관 세 개와 잔디, 위젯, 시리, iCloud 동기화로 첫 출시"
+    },
+    {
+      "date": "2026-03",
+      "title": "MonoGrid 1.0.3",
+      "text": "더 빠른 실행, 하루 한 번 알림"
+    },
+    {
+      "date": "2026-07",
+      "title": "MonoText, MonoCalc",
+      "text": "웹 도구 두 개와 모노랩스 홈페이지 공개"
+    }
+  ]
+}
