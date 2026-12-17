@@ -8,13 +8,13 @@ const VALUES = [
   ['듣고, 오래 돌봅니다', '내놓은 뒤에도 반응을 듣고 고칩니다.'],
 ];
 
-// products.json 의 cell.try 값마다 하나씩. 없는 서비스는 체험 없이 소개만 나온다.
-const TRY = {
+// products.json 의 cell.try 값마다 하나씩. cell.try 가 없는 서비스는 체험 없이 소개만 나온다.
+export const TRY = {
   grass: `<div class="try" data-try="grass">
     <div class="checks" role="group" aria-label="오늘의 습관">
-      <button type="button" aria-pressed="false" data-h="0"><span>책 읽기</span><i></i></button>
-      <button type="button" aria-pressed="false" data-h="1"><span>산책</span><i></i></button>
-      <button type="button" aria-pressed="false" data-h="2"><span>물 마시기</span><i></i></button>
+      <button type="button" aria-pressed="false"><span>책 읽기</span><i></i></button>
+      <button type="button" aria-pressed="false"><span>산책</span><i></i></button>
+      <button type="button" aria-pressed="false"><span>물 마시기</span><i></i></button>
     </div>
     <p class="note" role="status">오늘 칸이 비어 있습니다. 하나 눌러 보세요.</p></div>`,
   text: `<div class="try" data-try="text">
@@ -35,7 +35,7 @@ const TRY = {
 const scene = (p) => {
   const c = p.cell || {};
   const main = p.primaryUrl || p.detailUrl;
-  return `<section class="scene" id="${esc(p.slug)}" data-scene="${esc(TRY[c.try] ? c.try : 'one')}">
+  return `<section class="scene" id="${esc(p.slug)}" data-scene="${c.try || 'one'}">
   <div class="panel">
     <h2>${esc(c.line || p.name)}</h2>
     <p class="who">${c.line ? `<strong>${esc(p.name)}</strong>` : ''}${esc(p.tagline)}</p>

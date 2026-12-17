@@ -18,15 +18,15 @@ node site/build.mjs
 ## 서비스 추가
 
 `products.json` 의 `products` 에 한 항목을 넣고 빌드합니다. 꼭 필요한 값은 네 개입니다.
+이어서 `src/pages.mjs` 의 **처리방침**과 **지원** 두 쪽에 새 서비스를 적습니다. 한 곳이라도 빠지면 빌드가 멈춥니다.
 
 ```json
 { "slug": "sample", "name": "이름", "tagline": "한 줄 소개", "primaryUrl": "https://..." }
 ```
 
-`description`, `kind`, `platforms`, `releaseDate`, `price`, `images`, `cell` 은 있으면 보입니다.
+`nameKo`(두 쪽에 한글 이름으로 적을 때), `description`, `kind`, `platforms`, `releaseDate`, `price`, `images`, `cell` 은 필요할 때 넣습니다.
 이미지는 `static/assets/img/` 에 넣고 실제 픽셀 크기를 `width`, `height` 에 적습니다.
-
-새 서비스가 개인정보를 다루면 `src/pages.mjs` 의 처리방침과 지원 문구도 함께 고칩니다.
+`detailUrl` 은 `src/pages.mjs` 가 만드는 쪽, `cell.try` 는 `src/home.mjs` 의 `TRY` 에 있는 이름만 쓸 수 있습니다.
 
 ## 글꼴
 

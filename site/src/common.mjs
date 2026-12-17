@@ -1,6 +1,6 @@
 export const SITE = 'https://monolabs.kr';
 export const VISION = '매일의 작은 번거로움을 덜어 주는, 조용하고 아름다운 도구를 만듭니다.';
-export const MAIL = 'tasddc@naver.com';
+const MAIL = 'tasddc@naver.com';
 export const THREADS = 'https://www.threads.com/@monolabs.kr';
 export const INSTAGRAM = 'https://www.instagram.com/monolabs.kr/';
 export const OFFSIDE_PRIVACY = 'https://offside-lab.com/legal/privacy/';
@@ -11,13 +11,16 @@ export const BOOT = "document.documentElement.classList.add('js')";
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 const month = (d) => { const [y, m] = d.split('-'); return `${y}년 ${Number(m)}월`; };
-export const facts = (p) => [p.kind, (p.platforms || []).join(', '), p.price, p.releaseDate && `${month(p.releaseDate)}부터`].filter(Boolean).join(' · ');
+const dots = (list) => list.filter(Boolean).join(' · ');
+export const brief = (p) => dots([(p.platforms || []).join(', '), p.price]);
+export const facts = (p) => dots([p.kind, brief(p), p.releaseDate && `${month(p.releaseDate)}부터`]);
 
 export const link = (url, label, cls = '') =>
   `<a${cls ? ` class="${cls}"` : ''} href="${esc(url)}"${/^https?:/.test(url) ? ' rel="noopener"' : ''}>${esc(label)}</a>`;
 
 // Cloudflare 가 메일 주소를 스크립트로 바꾸지 않도록 email_off 로 감싼다
-export const mail = `<p class="mail"><!--email_off--><a href="mailto:${MAIL}">${MAIL}</a><!--/email_off--></p>`;
+export const mailTo = (addr) => `<!--email_off--><a href="mailto:${addr}">${addr}</a><!--/email_off-->`;
+export const mail = `<p class="mail">${mailTo(MAIL)}</p>`;
 
 // 그림의 가로세로 비율을 클래스로 적는다. 크기는 빌드가 만드는 .w숫자 규칙이 정한다.
 export const ratio = (i) => Math.round((i.width / i.height) * 100);

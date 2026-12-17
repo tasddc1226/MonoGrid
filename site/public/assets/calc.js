@@ -42,11 +42,10 @@ const jobs = {
   },
 };
 
-for (const el of document.querySelectorAll('.calc input')) {
-  const job = jobs[el.name || el.id.match(/^[a-z]+/)[0]];
-  el.addEventListener('input', job);
+for (const el of document.querySelectorAll('[data-job]')) {
+  const job = jobs[el.dataset.job];
+  el.addEventListener('input', job); job();
 }
-Object.values(jobs).forEach((job) => job());
 
 for (const el of document.querySelectorAll('.out')) {
   el.addEventListener('click', async () => {

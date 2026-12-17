@@ -11,9 +11,11 @@ const layout = matchMedia('(min-width:900px),(min-width:640px) and (max-height:5
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const $ = (s, el = document) => el.querySelector(s);
 const lerp = (a, b, t) => a + (b - a) * t;
-const clamp = (v) => Math.max(0, Math.min(1, v));
+const clamp = (v, max = 1) => Math.max(0, Math.min(max, v));
 const ease = (t) => t * t * (3 - 2 * t);
-const noise = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+// 칸마다 고정된 어긋남. 습관 세 개가 STRIDE 씩 떨어진 자리를 쓴다
+const STRIDE = 211;
+const NOISE = Float64Array.from({ length: STRIDE * 3 }, (_, n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); });
 
 const heroText = document.querySelector('.hero > div');
 let W = 0, H = 0, wide = false, C = {};
@@ -47,19 +49,20 @@ const grid = (i, cols, rows, width, o) => {
   const step = width / cols;
   return { x: o.x + (i % cols - (cols - 1) / 2) * step, y: o.y + (Math.floor(i / cols) - (rows - 1) / 2) * step, s: step * 0.86, a: 1 };
 };
+const whole = (i, o) => {
+  const u = heroBox().s / 10;
+  return { x: o.x + (i % 10 - 4.5) * u, y: o.y + (Math.floor(i / 10) - 4.5) * u, s: u + 0.8, a: 1, c: C.ink, flat: true };
+};
 const place = {
-  hero(i) {
-    const b = heroBox(), u = b.s / 10;
-    return { x: b.x + (i % 10 - 4.5) * u, y: b.y + (Math.floor(i / 10) - 4.5) * u, s: u + 0.8, a: 1, c: C.ink, flat: true };
-  },
-  one(i) { return { ...place.hero(i), x: spot().x + (i % 10 - 4.5) * heroBox().s / 10, y: spot().y + (Math.floor(i / 10) - 4.5) * heroBox().s / 10 }; },
+  hero(i) { return whole(i, heroBox()); },
+  one(i) { return whole(i, spot()); },
   grass(i) {
     const o = spot();
     const width = wide ? Math.min(W * 0.42, 540) : Math.min(W - 48, (H - 92) * 2);
     const col = Math.floor(i / 7), row = i % 7;
     const p = grid(row * 14 + col, 14, 7, width, o);
     if (i >= 98 || i > TODAY) return { ...p, ...(i >= 98 ? { x: o.x, y: o.y } : {}), a: 0, c: C.empty };
-    const on = i === TODAY ? state.done[state.habit] : noise(i + state.habit * 211) > 0.24 - col * 0.006;
+    const on = i === TODAY ? state.done[state.habit] : NOISE[i + state.habit * STRIDE] > 0.24 - col * 0.006;
     return { ...p, c: on ? C[HABIT[state.habit]] : C.empty, ring: i === TODAY && !on };
   },
   text(i) {
@@ -82,27 +85,32 @@ const place = {
 };
 const mix = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
 
-const shown = Array.from({ length: N }, () => null); // 화면에 보이는 색. 천천히 따라간다
-let at = 0, goal = 0, intro = still.matches ? 1 : 0, start = 0, dirty = true, raf = 0;
+const shown = new Array(N).fill(null); // 화면에 보이는 색. 천천히 따라간다
+let at = 0, goal = 0, faded = '', intro = still.matches ? 1 : 0, start = 0, raf = 0;
 
 const measure = () => {
   const r = canvas.getBoundingClientRect();
   const dpr = Math.min(devicePixelRatio || 1, 2);
+  const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+  if (r.width === W && r.height === H && canvas.width === w && canvas.height === h && wide === layout.matches) return;
   W = r.width; H = r.height; wide = layout.matches;
-  canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+  canvas.width = w; canvas.height = h; // 크기를 바꾸면 그림이 지워진다
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  scroll();
+  scroll(); wake();
 };
 const scroll = () => {
   const vh = innerHeight, from = wide ? vh * 0.95 : vh, to = wide ? vh * 0.2 : vh * 0.5;
-  goal = 0;
-  scenes.forEach((s, i) => { if (i) goal += clamp((from - s.getBoundingClientRect().top) / (from - to)); });
-  if (still.matches) goal = Math.round(goal);
+  let next = 0;
+  scenes.forEach((s, i) => { if (i) next += clamp((from - s.getBoundingClientRect().top) / (from - to)); });
+  if (still.matches) next = Math.round(next);
   // 넓은 화면에서는 첫 문장이 칸과 겹치기 전에 물러난다
-  heroText.style.opacity = wide ? clamp(1.15 - scrollY / (vh * 0.2)) : '';
+  const fade = wide ? clamp(1.15 - scrollY / (vh * 0.2)) : '';
+  if (next === goal && fade === faded) return;
+  goal = next; faded = fade;
+  heroText.style.opacity = fade;
   wake();
 };
-const wake = () => { dirty = true; if (!raf) raf = requestAnimationFrame(frame); };
+const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };
 
 const box = (x, y, s, r) => {
   ctx.beginPath();
@@ -116,7 +124,7 @@ const label = (ch, x, y, s, color, a) => {
 };
 
 function frame(now) {
-  raf = 0; dirty = false;
+  raf = 0;
   start ||= now;
   if (intro < 1) intro = clamp((now - start) / 2600);
   at = still.matches ? goal : Math.abs(goal - at) < 0.002 ? goal : lerp(at, goal, 0.14);
@@ -137,24 +145,24 @@ function frame(now) {
     const breath = still.matches ? 0 : Math.sin((now - start) / 1500) * 0.008;
     ctx.globalAlpha = 1; ctx.fillStyle = `rgb(${C.ink})`;
     box(b.x, b.y, b.s * (1 + breath * round), b.s * 0.225 * ease(round)); ctx.fill();
-    for (let i = 0; i < N; i++) shown[i] = null;
+    shown.fill(null);
     if (at !== goal || (on === place.hero && !still.matches && !document.hidden)) wake();
     return;
   }
 
   let moving = at !== goal || intro < 1;
   for (let i = 0; i < N; i++) {
-    const lag = noise(i + 7) * 0.3;
+    const lag = NOISE[i + 7] * 0.3;
     const e = ease(clamp((t - lag) / 0.7));
     let a = from(i), b = to(i);
     let p = { x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e), s: lerp(a.s, b.s, e), a: lerp(a.a, b.a, e) };
     let color = mix(a.c, b.c, e);
-    let r = lerp(a.flat ? 0 : 0.22, b.flat ? 0 : 0.22, Math.min(1, e * 4)) * p.s;
+    let r = lerp(a.flat ? 0 : 0.22, b.flat ? 0 : 0.22, clamp(e * 4)) * p.s;
     if (intro < 1 && k === 0) { // 흩어진 칸들이 하나로 모인다
-      const g = ease(clamp((intro - 0.12 - noise(i) * 0.22) / 0.66));
+      const g = ease(clamp((intro - 0.12 - NOISE[i] * 0.22) / 0.66));
       const span = wide ? Math.min(W * 0.8, H * 1.5) : W * 1.04;
       const f = { x: W / 2 + (i % 10 - 4.5) * span / 10, y: H * 0.5 + (Math.floor(i / 10) - 4.5) * H / 10.5, s: p.s * 0.62 };
-      p = { x: lerp(f.x, p.x, g), y: lerp(f.y, p.y, g), s: lerp(f.s, p.s, g), a: Math.min(1, intro * 9) };
+      p = { x: lerp(f.x, p.x, g), y: lerp(f.y, p.y, g), s: lerp(f.s, p.s, g), a: clamp(intro * 9) };
       color = mix(C.empty, C.ink, g); r = p.s * 0.22 * (1 - g);
     }
     const was = shown[i];
@@ -172,7 +180,7 @@ function frame(now) {
     if (near.ring) { ctx.globalAlpha = seen; ctx.strokeStyle = `rgb(${C.ink})`; ctx.lineWidth = 2; box(p.x, p.y, p.s - 2, r); ctx.stroke(); }
     if (near.ch) label(near.ch, p.x, p.y, p.s, near.dim ? C.soft : [15, 17, 20], seen * p.a);
   }
-  if (moving || dirty) wake();
+  if (moving) wake();
 }
 
 // 잔디
@@ -207,7 +215,8 @@ for (const el of document.querySelectorAll('[data-try=percent]')) {
   const price = $('#price', el), rate = $('#rate', el), slide = $('#slide', el);
   const calc = () => {
     const won = Number(price.value.replace(/\D/g, '')) || 0;
-    state.rate = Math.max(0, Math.min(100, Number(rate.value) || 0));
+    state.rate = clamp(Number(rate.value) || 0, 100);
+    slide.value = state.rate;
     const off = Math.round(won * state.rate / 100);
     $('[data-o=p]', el).textContent = fmt.format(won - off);
     $('[data-o=d]', el).textContent = fmt.format(off);
@@ -218,8 +227,8 @@ for (const el of document.querySelectorAll('[data-try=percent]')) {
     price.value = n ? fmt.format(Number(n)) : '';
     calc();
   });
-  rate.addEventListener('input', () => { slide.value = rate.value || 0; calc(); });
-  rate.addEventListener('change', () => { calc(); rate.value = state.rate; slide.value = state.rate; });
+  rate.addEventListener('input', calc);
+  rate.addEventListener('change', () => { rate.value = state.rate; });
   slide.addEventListener('input', () => { rate.value = slide.value; calc(); });
   calc();
 }
@@ -249,7 +258,7 @@ else new IntersectionObserver(([e], io) => { if (e.isIntersecting) { windows.cla
 
 const repaint = () => { colors(); shown.fill(null); wake(); };
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', repaint);
-still.addEventListener('change', () => { intro = 1; scroll(); });
+still.addEventListener('change', () => { intro = 1; scroll(); wake(); });
 document.addEventListener('visibilitychange', wake);
 document.fonts.addEventListener('loadingdone', wake);
 addEventListener('scroll', scroll, { passive: true });

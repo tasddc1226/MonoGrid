@@ -4,7 +4,7 @@ import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } f
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BOOT, SITE, ratio } from './src/common.mjs';
-import home from './src/home.mjs';
+import home, { TRY } from './src/home.mjs';
 import pages from './src/pages.mjs';
 
 const at = (p) => fileURLToPath(new URL(p, import.meta.url));
@@ -14,6 +14,16 @@ const data = JSON.parse(readFileSync(at('products.json'), 'utf8'));
 for (const p of data.products) {
   for (const k of ['slug', 'name', 'tagline']) if (!p[k]) throw new Error(`products.json: ${p.slug || p.name || '이름 없는 항목'} 에 ${k} 가 없습니다`);
   if (!p.primaryUrl && !p.detailUrl) throw new Error(`products.json: ${p.slug} 에 primaryUrl 이 없습니다`);
+  if (p.cell?.try && !Object.hasOwn(TRY, p.cell.try)) throw new Error(`products.json: ${p.slug} 의 cell.try "${p.cell.try}" 는 없는 장면입니다 (${Object.keys(TRY).join(', ')})`);
+}
+
+const html = { 'index.html': home(data), ...pages(data) };
+for (const p of data.products) {
+  if (p.detailUrl && !html[p.detailUrl]) throw new Error(`products.json: ${p.slug} 의 detailUrl "${p.detailUrl}" 쪽이 없습니다`);
+  for (const [name, label] of [['privacy-policy.html', '처리방침'], ['support.html', '지원']]) {
+    const main = html[name].slice(html[name].indexOf('<main'));
+    if (![p.name, p.nameKo].some((n) => n && main.includes(n))) throw new Error(`${label} 쪽(${name})에 ${p.name} 이야기가 없습니다. src/pages.mjs 에 적어 주세요`);
+  }
 }
 
 rmSync(at('public'), { recursive: true, force: true });
@@ -32,7 +42,6 @@ for (const f of readdirSync(at('fonts')).filter((n) => n.endsWith('.woff2'))) {
 const ratios = [...new Set(data.products.flatMap((p) => p.images || []).map(ratio))].map((r) => `.w${r}{flex:${r} 1 0}`).join('');
 put('assets/style.css', `${faces}${readFileSync(at('src/style.css'), 'utf8')}${ratios}\n`);
 
-const html = { 'index.html': home(data), ...pages(data) };
 for (const [name, s] of Object.entries(html)) put(name, s.replace('{{font}}', core));
 
 // 검색
@@ -55,9 +64,6 @@ put('_headers', `/*
   Cache-Control: public, max-age=31536000, immutable
 
 https://:name.:account.workers.dev/*
-  X-Robots-Tag: noindex
-
-https://:name.pages.dev/*
   X-Robots-Tag: noindex
 `);
 // html_handling 이 none 이면 첫 주소(/)를 직접 이어 줘야 한다

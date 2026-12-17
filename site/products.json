@@ -94,6 +94,7 @@
     {
       "slug": "offside",
       "name": "OFFSIDE",
+      "nameKo": "오프사이드",
       "kind": "놀이",
       "tagline": "고3부터 은퇴까지, 한 선수로 사는 축구 커리어 게임",
       "description": "훈련과 이적, 갈림길마다 고른 선택으로 커리어가 달라집니다. 설치나 로그인 없이 웹에서 바로 할 수 있고, iOS와 Android 앱도 있습니다.",

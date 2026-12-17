@@ -1,4 +1,4 @@
-:root{--bg:#f3f4f5;--ink:#0f1114;--soft:#565b63;--line:#d3d6da;--empty:#dfe2e5;--field:#fff;--green:#6bcb77;--blue:#4d96ff;--amber:#ffa94d;--pitch:#2f9462;--gold:#e0a21b;--red:#d9573f;color-scheme:light dark}
+:root{--bg:#f3f4f5;--ink:#0f1114;--soft:#565b63;--line:#d3d6da;--empty:#dfe2e5;--field:#fff;--green:#6bcb77;--blue:#4d96ff;--amber:#ffa94d;--pitch:#2f9462;--gold:#e0a21b;--red:#d9573f;--tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f1114' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E");color-scheme:light dark}
 @media (prefers-color-scheme:dark){:root{--bg:#0f1114;--ink:#f4f5f6;--soft:#a6abb3;--line:#2c3036;--empty:#262a30;--field:#181b20}}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
@@ -51,11 +51,11 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .checks button{display:flex;width:100%;justify-content:space-between;align-items:center;min-height:58px;background:none;border:0;border-bottom:1px solid var(--line);font-size:19px;font-weight:600;cursor:pointer;text-align:left}
 .checks i{width:30px;height:30px;border-radius:8px;border:2px solid var(--soft);transition:background .25s,border-color .25s,transform .25s cubic-bezier(.2,.9,.2,1)}
 .checks button:active i{transform:scale(.86)}
-.checks [aria-pressed=true] i{background:var(--c) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f1114' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/22px no-repeat;border-color:var(--c)}
-.checks button:nth-child(1),.picks button:nth-child(1){--c:var(--green)}.checks button:nth-child(2){--c:var(--blue)}.checks button:nth-child(3){--c:var(--amber)}
+.checks [aria-pressed=true] i{background:var(--c) var(--tick) center/22px no-repeat;border-color:var(--c)}
+.checks button:nth-child(1){--c:var(--green)}.checks button:nth-child(2){--c:var(--blue)}.checks button:nth-child(3){--c:var(--amber)}
 .picks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.picks button{--c:var(--pitch)!important;display:flex;gap:9px;align-items:center;justify-content:center;min-height:56px;border:1px solid var(--line);border-radius:12px;background:var(--field);font-weight:600;font-size:18px;cursor:pointer}
-.picks button:nth-child(2){--c:var(--gold)!important}.picks button:nth-child(3){--c:var(--red)!important}
+.picks button{--c:var(--pitch);display:flex;gap:9px;align-items:center;justify-content:center;min-height:56px;border:1px solid var(--line);border-radius:12px;background:var(--field);font-weight:600;font-size:18px;cursor:pointer}
+.picks button:nth-child(2){--c:var(--gold)}.picks button:nth-child(3){--c:var(--red)}
 .picks button:hover:not(:disabled){border-color:var(--ink)}.picks button:disabled{opacity:.45;cursor:default}
 .picks i{width:16px;height:16px;border-radius:4px;background:var(--c)}
 .plain{min-height:44px;background:none;border:0;border-bottom:1px solid;cursor:pointer}
@@ -143,7 +143,7 @@ figcaption{margin-top:8px;color:var(--soft);font-size:14px;line-height:1.5}
 .soft:hover{border-color:var(--ink)}
 .check{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;font-size:16px;cursor:pointer}
 .check input{appearance:none;width:24px;height:24px;border:2px solid var(--soft);border-radius:7px;cursor:pointer}
-.check input:checked{border-color:var(--amber);background:var(--amber) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f1114' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/18px no-repeat}
+.check input:checked{border-color:var(--amber);background:var(--amber) var(--tick) center/18px no-repeat}
 .said{min-height:1.7em;margin-top:8px;color:var(--soft);font-size:15.5px}
 .sum{font-size:20px;line-height:1;font-variant-numeric:tabular-nums}.sum strong{font-size:clamp(64px,18vw,104px);letter-spacing:-.045em;margin-right:6px;overflow-wrap:normal}
 .stats{margin-top:22px;font-variant-numeric:tabular-nums}

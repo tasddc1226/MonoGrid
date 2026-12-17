@@ -1,4 +1,4 @@
-import { link, mail, page, shots, SITE, MAIL, OFFSIDE_PRIVACY } from './common.mjs';
+import { brief, link, mail, mailTo, page, shots, SITE, OFFSIDE_PRIVACY } from './common.mjs';
 
 // 처리방침을 고치면 이 날짜도 함께 고친다
 const POLICY_DATE = '2026년 12월 17일';
@@ -27,25 +27,30 @@ ${row('11. 변경 사항', '<p>본 개인정보 처리방침은 제품 추가, �
 ${row('12. 문의', `<p>개인정보 처리에 관한 문의는 아래 이메일로 보내주세요.</p>${mail}`)}`,
 });
 
-const support = page({
+const pick = (products, slug) => {
+  const p = products.find((x) => x.slug === slug);
+  if (!p) throw new Error(`products.json: ${slug} 를 쓰는 쪽이 있는데 항목이 없습니다`);
+  return p;
+};
+const detail = (products, slug, label) => link(`/${pick(products, slug).detailUrl}`, label);
+
+const support = ({ products }) => page({
   path: '/support.html', title: '지원 | 모노랩스', desc: 'MonoGrid, MonoText, MonoCalc, 오프사이드를 쓰다가 막혔을 때 확인할 것과 문의하는 방법입니다.',
   body: `<header class="lead"><h1>지원</h1><p>모노랩스 제품을 쓰다가 문제가 생겼거나, 새로운 제품 아이디어를 제안하고 싶다면 아래 안내를 확인해 주세요.</p></header>
-${row('MonoGrid', `${ul(['iCloud 동기화는 동일한 Apple ID와 iCloud 활성화 상태를 확인해 주세요.', '위젯은 iOS 정책에 따라 업데이트 주기가 제한될 수 있습니다.', '과거 날짜 기록은 앱 안의 그리드에서 수정할 수 있습니다.'])}<p>${link('/products/monogrid.html', 'MonoGrid 자세히')}</p>`)}
-${row('MonoText', `${ul(['입력한 텍스트는 서버로 전송되지 않습니다.', '복사가 되지 않으면 브라우저의 클립보드 권한을 확인해 주세요.', '바이트 계산은 UTF-8 기준입니다.'])}<p>${link('/products/monotext.html', 'MonoText 바로 쓰기')}</p>`)}
-${row('MonoCalc', `${ul(['입력한 숫자는 서버로 전송되지 않습니다.', '결과 숫자를 누르면 복사됩니다. 복사가 되지 않으면 브라우저의 클립보드 권한을 확인해 주세요.', '부가세는 10%, 원 단위 반올림 기준입니다.'])}<p>${link('/products/monocalc.html', 'MonoCalc 바로 쓰기')}</p>`)}
-${row('오프사이드', `<p>게임 문의와 오류 제보는 오프사이드에서 따로 받습니다.</p><p>${link('https://offside-lab.com/faq/', '오프사이드 자주 묻는 질문')}</p><p><!--email_off--><a href="mailto:contact@offside-lab.com">contact@offside-lab.com</a><!--/email_off--></p>`)}
+${row('MonoGrid', `${ul(['iCloud 동기화는 동일한 Apple ID와 iCloud 활성화 상태를 확인해 주세요.', '위젯은 iOS 정책에 따라 업데이트 주기가 제한될 수 있습니다.', '과거 날짜 기록은 앱 안의 그리드에서 수정할 수 있습니다.'])}<p>${detail(products, 'monogrid', 'MonoGrid 자세히')}</p>`)}
+${row('MonoText', `${ul(['입력한 텍스트는 서버로 전송되지 않습니다.', '복사가 되지 않으면 브라우저의 클립보드 권한을 확인해 주세요.', '바이트 계산은 UTF-8 기준입니다.'])}<p>${detail(products, 'monotext', 'MonoText 바로 쓰기')}</p>`)}
+${row('MonoCalc', `${ul(['입력한 숫자는 서버로 전송되지 않습니다.', '결과 숫자를 누르면 복사됩니다. 복사가 되지 않으면 브라우저의 클립보드 권한을 확인해 주세요.', '부가세는 10%, 원 단위 반올림 기준입니다.'])}<p>${detail(products, 'monocalc', 'MonoCalc 바로 쓰기')}</p>`)}
+${row('오프사이드', `<p>게임 문의와 오류 제보는 오프사이드에서 따로 받습니다.</p><p>${link('https://offside-lab.com/faq/', '오프사이드 자주 묻는 질문')}</p><p>${mailTo('contact@offside-lab.com')}</p>`)}
 ${row('앱에 문제가 있을 때', ul(['최신 버전으로 업데이트', '앱 재실행', '기기 재시작', '네트워크와 iCloud 상태 확인']))}
 ${row('연락하기', `<p>제품명, 사용 기기, iOS/브라우저 버전, 문제 상황을 함께 보내 주시면 더 빠르게 확인할 수 있습니다.</p><p>반복해서 겪는 불편함, 하루 한 번 쓰고 싶은 작은 도구, 기존 제품의 개선점도 보내 주세요.</p>${mail}`)}`,
 });
 
-const pick = (products, slug) => products.find((p) => p.slug === slug) || {};
-
-const monogrid = ({ products }) => page({
+const monogrid = (p) => page({
   path: '/products/monogrid.html', title: 'MonoGrid | 습관 세 개만 기록하는 iOS 앱 | 모노랩스', desc: '핵심 습관 세 개만 기록하는 iOS 습관 앱입니다. 하루를 한 칸으로 적고, 위젯과 시리로 앱을 열지 않고도 기록합니다.',
-  ld: app('MobileApplication', 'MonoGrid', '/products/monogrid.html', '핵심 습관 세 개만 기록하는 iOS 습관 앱', { operatingSystem: 'iOS', applicationCategory: 'LifestyleApplication', installUrl: 'https://apps.apple.com/app/id6758255486' }),
+  ld: app('MobileApplication', 'MonoGrid', '/products/monogrid.html', '핵심 습관 세 개만 기록하는 iOS 습관 앱', { operatingSystem: p.platforms.join(', '), applicationCategory: 'LifestyleApplication', installUrl: p.primaryUrl }),
   body: `<header class="lead"><h1>MonoGrid</h1><p>핵심 습관 세 개만 기록하는 iOS 앱입니다. 매일의 기록이 잔디처럼 쌓이고, 앱을 열지 않아도 빠르게 체크합니다.</p>
-<p class="go">${link('https://apps.apple.com/app/id6758255486', 'App Store에서 받기', 'btn')}<span class="facts">iOS · 무료</span></p></header>
-${shots(pick(products, 'monogrid').images)}
+<p class="go">${link(p.primaryUrl, p.primaryLabel, 'btn')}<span class="facts">${brief(p)}</span></p></header>
+${shots(p.images)}
 ${row('습관은 세 개까지', '<p>기록할 습관을 의도적으로 세 개로 제한합니다. 중요한 습관만 남기고, 더 오래 유지하게 돕습니다.</p>')}
 ${row('한 해가 한눈에', '<p>하루하루의 기록이 365일 그리드에 칸으로 쌓입니다. 연속 기록, 달성률, 기간별 기록도 과하지 않게 보여 줍니다.</p>')}
 ${row('앱을 열지 않고', `<p>위젯, 시리, 제어 센터로 바로 기록할 수 있습니다.</p><figure class="one"><img src="/assets/img/monogrid-widget.webp" width="1068" height="510" loading="lazy" decoding="async" alt="MonoGrid 위젯. 책 읽기와 산책은 완료, 물 마시기는 아직이다."><figcaption>위젯에서 바로 누릅니다. 예시 기록입니다.</figcaption></figure>`)}
@@ -83,7 +88,7 @@ ${row('글은 여기에만', '<p>입력한 텍스트는 서버로 전송되지 �
 
 const field = (id, label, hint) => `<div><label for="${id}">${label}</label><input id="${id}" type="number" step="any" inputmode="decimal" placeholder="${hint}" autocomplete="off"></div>`;
 const out = (id, label, labelId = '') => `<p><span${labelId ? ` id="${labelId}"` : ''}>${label}</span><button type="button" class="out" id="${id}" disabled>–</button></p>`;
-const calc = (title, desc, fields, outs) => `<section class="calc"><div><h2>${title}</h2><p>${desc}</p></div><div class="fields">${fields}</div><div class="outs">${outs}</div></section>`;
+const calc = (job, title, desc, fields, outs) => `<section class="calc" data-job="${job}"><div><h2>${title}</h2><p>${desc}</p></div><div class="fields">${fields}</div><div class="outs">${outs}</div></section>`;
 
 const monocalc = page({
   path: '/products/monocalc.html', script: 'calc.js', title: 'MonoCalc | 퍼센트 계산기, 할인율, 증감률, 부가세 | 모노랩스', desc: '전체의 몇 퍼센트, 백분율, 증감률, 할인가, 부가세 10%를 숫자를 넣는 즉시 계산하는 무료 웹 도구입니다. 설치와 가입 없이 브라우저에서 바로 씁니다.',
@@ -91,11 +96,11 @@ const monocalc = page({
   body: `<header class="lead"><h1>MonoCalc</h1><p>숫자를 넣으면 퍼센트를 바로 셈합니다. 결과를 누르면 복사됩니다.</p></header>
 ${NOJS}
 <div class="calcs">
-${calc('할인가', '89,000원에서 23% 할인하면?', field('dcPrice', '정가', '89000') + field('dcRate', '할인율 (%)', '23'), out('dcResult', '할인가') + out('dcSaved', '아낀 금액'))}
-${calc('전체의 몇 퍼센트', '1,500,000원의 15%는 얼마?', field('pvBase', '기준값', '1500000') + field('pvPercent', '퍼센트 (%)', '15'), out('pvResult', '결과'))}
-${calc('몇 퍼센트인지', '30은 240의 몇 %?', field('prPart', '부분값', '30') + field('prWhole', '전체값', '240'), out('prResult', '결과'))}
-${calc('증감률', '85,000원이 102,000원이 되면 몇 % 변한 걸까?', field('chBefore', '이전값', '85000') + field('chAfter', '이후값', '102000'), out('chResult', '변화율') + out('chDiff', '차이'))}
-${calc('부가세 10%', '공급가액에 부가세를 붙이거나, 합계에서 거꾸로 뗍니다. 원 단위 반올림 기준입니다. 세금계산서를 발행할 때는 회계 기준을 확인하세요.', `<fieldset class="seg"><legend class="sr">계산 방향</legend><label><input type="radio" name="vat" value="add" checked><span>부가세 붙이기</span></label><label><input type="radio" name="vat" value="extract"><span>부가세 떼기</span></label></fieldset><div class="full"><label for="vatAmount" id="vatIn">공급가액</label><input id="vatAmount" type="number" step="any" inputmode="decimal" placeholder="1000000" autocomplete="off"></div>`, out('vatResult', '합계 금액', 'vatOut') + out('vatTax', '부가세'))}
+${calc('dc', '할인가', '89,000원에서 23% 할인하면?', field('dcPrice', '정가', '89000') + field('dcRate', '할인율 (%)', '23'), out('dcResult', '할인가') + out('dcSaved', '아낀 금액'))}
+${calc('pv', '전체의 몇 퍼센트', '1,500,000원의 15%는 얼마?', field('pvBase', '기준값', '1500000') + field('pvPercent', '퍼센트 (%)', '15'), out('pvResult', '결과'))}
+${calc('pr', '몇 퍼센트인지', '30은 240의 몇 %?', field('prPart', '부분값', '30') + field('prWhole', '전체값', '240'), out('prResult', '결과'))}
+${calc('ch', '증감률', '85,000원이 102,000원이 되면 몇 % 변한 걸까?', field('chBefore', '이전값', '85000') + field('chAfter', '이후값', '102000'), out('chResult', '변화율') + out('chDiff', '차이'))}
+${calc('vat', '부가세 10%', '공급가액에 부가세를 붙이거나, 합계에서 거꾸로 뗍니다. 원 단위 반올림 기준입니다. 세금계산서를 발행할 때는 회계 기준을 확인하세요.', `<fieldset class="seg"><legend class="sr">계산 방향</legend><label><input type="radio" name="vat" value="add" checked><span>부가세 붙이기</span></label><label><input type="radio" name="vat" value="extract"><span>부가세 떼기</span></label></fieldset><div class="full"><label for="vatAmount" id="vatIn">공급가액</label><input id="vatAmount" type="number" step="any" inputmode="decimal" placeholder="1000000" autocomplete="off"></div>`, out('vatResult', '합계 금액', 'vatOut') + out('vatTax', '부가세'))}
 </div>
 <p class="said float" id="said" role="status"></p>
 ${row('이럴 때 씁니다', ul(['세일 가격, 쿠폰 할인율이 맞는지 확인할 때', '매출이나 조회수의 증감률을 보고서에 쓸 때', '견적서의 부가세 포함, 제외 금액을 계산할 때', '시험 점수, 목표 달성률 등 백분율이 필요할 때']))}
@@ -109,8 +114,8 @@ const lost = page({
 
 export default (data) => ({
   'privacy-policy.html': privacy,
-  'support.html': support,
-  'products/monogrid.html': monogrid(data),
+  'support.html': support(data),
+  'products/monogrid.html': monogrid(pick(data.products, 'monogrid')),
   'products/monotext.html': monotext,
   'products/monocalc.html': monocalc,
   '404.html': lost,
