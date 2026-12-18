@@ -46,6 +46,7 @@ export const page = ({ path, title, desc, body, nav = SUB_NAV, script, ld, home 
 <script>${BOOT}</script>
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
+<meta name="naver-site-verification" content="f9aeeaef40a545a9addc154f83967abd333a9000" />
 ${path ? `<link rel="canonical" href="${SITE}${path}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${BRAND}">
