@@ -92,6 +92,33 @@
       }
     },
     {
+      "slug": "monogoal",
+      "name": "MonoGoal",
+      "kind": "도구",
+      "tagline": "목표 하나를 여든한 칸으로 푸는 만다라트 만들기",
+      "description": "가운데에 목표를 적고 둘레에 여덟 갈래를 적으면 계획표가 채워집니다. 이미지와 A4, 잠금화면 크기로 내보낼 수 있습니다.",
+      "platforms": [
+        "웹"
+      ],
+      "releaseDate": "2026-12-18",
+      "price": "무료",
+      "detailUrl": "products/monogoal.html",
+      "primaryUrl": "products/monogoal.html",
+      "primaryLabel": "바로 쓰기",
+      "images": [
+        {
+          "src": "monogoal.webp",
+          "width": 1080,
+          "height": 1080,
+          "alt": "MonoGoal로 만든 만다라트. 가운데 목표 나를 돌보는 한 해를 여덟 갈래와 실천으로 풀어 여든한 칸을 채웠다.",
+          "caption": "저장한 이미지. 예시로 채운 표입니다."
+        }
+      ],
+      "cell": {
+        "line": "목표 하나가 한 칸"
+      }
+    },
+    {
       "slug": "offside",
       "name": "OFFSIDE",
       "nameKo": "오프사이드",
@@ -145,6 +172,11 @@
       "date": "2026-07",
       "title": "MonoText, MonoCalc",
       "text": "웹 도구 두 개와 모노랩스 스튜디오 홈페이지 공개"
+    },
+    {
+      "date": "2026-12",
+      "title": "MonoGoal",
+      "text": "새해 목표를 여든한 칸으로 푸는 만다라트 만들기 공개"
     }
   ]
 }

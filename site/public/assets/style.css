@@ -185,5 +185,78 @@ figcaption{margin-top:8px;color:var(--soft);font-size:14px;line-height:1.5}
  .calc{grid-template-columns:1fr 1.15fr .95fr;gap:48px;align-items:start;padding:34px 0}
  .foot{display:flex;justify-content:space-between;align-items:center}.foot p{margin:0}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+/* 종이로 내보내는 도구들. 먼저 MonoGoal: 가운데 블록이 맨 앞에 있고, 자리는 grid-area 로 정한다 */
+.sub main:has(>.fit){padding-top:8px}
+.mg{gap:14px;margin:0 0 56px}
+.mg .lead h1{font-size:clamp(26px,7.4vw,50px)}
+.mg .lead p{margin-top:4px;font-size:15.5px}
+@media (max-width:699px){.mg .lead p span{display:none}}
+.board{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+.board::-webkit-scrollbar{display:none}
+.blk{flex:0 0 100%;scroll-snap-align:start;container-type:inline-size;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.blk:nth-child(1){grid-area:2/2}.blk:nth-child(2){grid-area:1/1}.blk:nth-child(3){grid-area:1/2}.blk:nth-child(4){grid-area:1/3}.blk:nth-child(5){grid-area:2/1}.blk:nth-child(6){grid-area:2/3}.blk:nth-child(7){grid-area:3/1}.blk:nth-child(8){grid-area:3/2}.blk:nth-child(9){grid-area:3/3}
+.c{display:grid;place-items:center;aspect-ratio:1;margin:0;overflow:hidden;border-radius:14%;background:var(--empty);color:var(--ink);--fs:6.4cqw;font-size:var(--fs);cursor:text;transition:background .35s,box-shadow .15s}
+.c[data-s="1"]{--fs:5.5cqw}.c[data-s="2"]{--fs:4.7cqw}.c[data-s="3"]{--fs:4.1cqw}
+.c textarea{display:block;width:100%;height:1.3em;padding:0 5%;border:0;border-radius:0;background:none;resize:none;overflow:hidden;font:inherit;line-height:1.3;text-align:center;text-wrap:balance}
+.c textarea:focus{outline:none}
+.c:focus-within{box-shadow:inset 0 0 0 3px var(--blue)}
+.c.on{background:var(--field)}
+.c.theme{font-weight:600;background:color-mix(in srgb,var(--ink) 7%,var(--empty))}
+.c.theme.on{background:color-mix(in srgb,var(--ink) 17%,var(--field))}
+.c.core{background:var(--ink);color:var(--bg);font-weight:700}
+.c.core textarea{caret-color:var(--amber)}
+.core ::placeholder{color:var(--bg);opacity:.6}.core ::selection{background:var(--blue);color:#fff}
+/* 블록 하나, 그리고 여든한 칸을 다 채웠을 때 칸들이 차례로 한 번 숨을 쉰다 */
+@keyframes wave{45%{transform:scale(.88);opacity:.7}}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+.wave .c{animation:wave .7s calc(var(--b,0)*70ms + var(--i)*45ms) both}
+.c:nth-child(1){--i:0}.c:nth-child(2){--i:1}.c:nth-child(3){--i:2}.c:nth-child(4){--i:1}.c:nth-child(5){--i:2}.c:nth-child(6){--i:3}.c:nth-child(7){--i:2}.c:nth-child(8){--i:3}.c:nth-child(9){--i:4}
+.board.wave .blk:nth-child(1){--b:4}.board.wave .blk:nth-child(3),.board.wave .blk:nth-child(5){--b:2}.board.wave .blk:nth-child(4),.board.wave .blk:nth-child(7){--b:4}.board.wave .blk:nth-child(6),.board.wave .blk:nth-child(8){--b:6}.board.wave .blk:nth-child(9){--b:8}
+.nav{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.map{display:grid;grid-template-columns:repeat(3,30px);gap:4px}
+.map button{aspect-ratio:1;border:0;border-radius:22%;background:var(--empty);cursor:pointer;transition:background .35s,box-shadow .2s}
+.map .some{background:color-mix(in srgb,var(--ink) 30%,var(--empty))}.map .whole{background:var(--ink)}
+.map [aria-current=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--blue)}
+.hint{min-height:3.2em;color:var(--soft);font-size:15px;line-height:1.6;text-wrap:pretty}
+.nav .soft{margin-top:6px;min-height:40px;font-size:15px}
+.acts{display:grid;gap:8px;margin-top:14px}.mg .acts{grid-template-columns:1fr 1fr}
+.acts button{min-height:48px;padding:0 10px}.acts .btn{grid-column:1/-1;min-height:52px;border:0;cursor:pointer;font-size:17px}
+.yr label{margin:0;align-self:center}.yr input[type=text]{width:5.4em;padding:7px 10px;text-align:center;font-variant-numeric:tabular-nums}
+.side .plain{color:var(--soft);font-size:15px}
+.next{margin-top:6px;padding-top:16px;border-top:1px solid var(--line);color:var(--soft);font-size:15.5px;text-wrap:pretty}.mg .next{animation:rise .7s both}
+.next a{display:inline-block;padding:6px 0;color:var(--ink)}
+.steps{counter-reset:s}.steps li{position:relative;padding-left:34px;counter-increment:s}.steps li+li{margin-top:10px}.steps+p{margin-top:14px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:.28em;width:22px;height:22px;border-radius:22%;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;line-height:22px;text-align:center}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;max-width:270px;margin-bottom:14px}
+.mini span{display:grid;place-items:center;aspect-ratio:1;border-radius:14%;background:color-mix(in srgb,var(--ink) 17%,var(--field));font-size:15px;font-weight:600;line-height:1.3;text-align:center;padding:4px}
+.mini .core{background:var(--ink);color:var(--bg)}
+/* 좁은 화면의 전체 보기: 칸이 작아 읽기만 하고, 블록을 누르면 그 블록으로 들어간다 */
+@media (max-width:699px){
+ .board.all{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;overflow:visible}
+ .board.all .blk{gap:2px}.board.all .c{border-radius:3px;cursor:pointer}.board.all textarea{pointer-events:none}
+}
+/* 아이폰은 16px 보다 작은 입력 칸에 들어가면 화면을 키운다 */
+@media (max-width:699px) and (pointer:coarse){.board:not(.all) .c{font-size:max(16px,var(--fs))}}
+@media (min-width:700px){
+ .board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;overflow:visible;width:100%;max-width:min(720px,calc(100svh - 120px));margin:0 auto}
+ .blk{gap:4px}
+ .map,#all{display:none}.nav{display:block}.hint{font-size:16px}
+}
+@media (min-width:900px){
+ .sub main:has(>.fit){padding-top:16px}
+ .mg{grid-template-columns:auto minmax(280px,1fr);grid-template-rows:auto 1fr;column-gap:56px;margin-bottom:80px}
+ .mg .board{grid-row:1/3;width:min(calc(100svh - 132px),calc(100vw - 420px),800px);min-width:460px;max-width:none}
+ .mg .lead{align-self:end;padding-top:6vh}.mg .lead p{margin-top:12px;font-size:18px}
+ .mg .side{max-width:360px}.acts{margin-top:22px}
+}
+/* 인쇄: 화면 대신 A4 그림 한 장 (static/assets/paper.js) */
+.printout{display:none}
+@page paper{size:A4;margin:0}
+@media print{
+ body:has(.printout){background:#fff}
+ body:has(.printout)>:not(.printout){display:none!important}
+ .printout{display:block;page:paper}
+ .printout img{width:100%;height:auto;max-height:100vh;object-fit:contain;margin:auto;break-inside:avoid}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 .w100{flex:100 1 0}.w65{flex:65 1 0}.w159{flex:159 1 0}.w150{flex:150 1 0}.w116{flex:116 1 0}.w134{flex:134 1 0}
