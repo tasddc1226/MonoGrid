@@ -1,4 +1,7 @@
 export const SITE = 'https://monolabs.kr';
+// 밖으로 보이는 브랜드 이름. 사업자 상호(모노랩스)와 도메인은 따로다.
+export const BRAND = '모노랩스 스튜디오';
+export const BRAND_EN = 'Monolabs Studio';
 export const VISION = '매일의 작은 번거로움을 덜어 주는, 조용하고 아름다운 도구를 만듭니다.';
 const MAIL = 'tasddc@naver.com';
 export const THREADS = 'https://www.threads.com/@monolabs.kr';
@@ -32,7 +35,7 @@ const logo = `<svg class="logo" viewBox="0 0 54 54" aria-hidden="true">${[0, 1, 
 
 const SUB_NAV = [['/#products', '도구'], ['/support.html', '지원'], ['/privacy-policy.html', '개인정보']];
 
-const footer = `<footer class="foot"><div>${link('/', '모노랩스')}${link('/support.html', '지원')}${link('/privacy-policy.html', '개인정보 처리방침')}${link(THREADS, 'Threads')}${link(INSTAGRAM, 'Instagram')}</div><p>© 2026 모노랩스</p></footer>`;
+const footer = `<footer class="foot"><div>${link('/', BRAND)}${link('/support.html', '지원')}${link('/privacy-policy.html', '개인정보 처리방침')}${link(THREADS, 'Threads')}${link(INSTAGRAM, 'Instagram')}</div><p>© 2026 ${BRAND}</p></footer>`;
 
 /** 모든 페이지의 틀. path 가 없으면(404) 검색에 올리지 않는다. */
 export const page = ({ path, title, desc, body, nav = SUB_NAV, script, ld, home = false }) => `<!doctype html>
@@ -45,7 +48,7 @@ export const page = ({ path, title, desc, body, nav = SUB_NAV, script, ld, home 
 <meta name="description" content="${esc(desc)}">
 ${path ? `<link rel="canonical" href="${SITE}${path}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="모노랩스">
+<meta property="og:site_name" content="${BRAND}">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="${SITE}${path}">
 <meta property="og:title" content="${esc(title)}">
@@ -53,7 +56,7 @@ ${path ? `<link rel="canonical" href="${SITE}${path}">
 <meta property="og:image" content="${SITE}/assets/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="모노는 하나라는 뜻입니다. 모노랩스">
+<meta property="og:image:alt" content="모노는 하나라는 뜻입니다. ${BRAND}">
 <meta name="twitter:card" content="summary_large_image">` : '<meta name="robots" content="noindex">'}
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f4f5">
@@ -67,7 +70,7 @@ ${script ? `<script type="module" src="/assets/${script}"></script>\n` : ''}${ld
 <body${home ? '' : ' class="sub"'}>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 <header class="top">
-  <a class="brand" href="/"${home ? ' aria-current="page"' : ''}>${logo}<span>모노랩스</span></a>
+  <a class="brand" href="/"${home ? ' aria-current="page"' : ''}>${logo}<span>${BRAND}</span></a>
   <nav aria-label="주요 메뉴">${nav.map(([h, t]) => `<a href="${h}"${h === path ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
 </header>
 <main id="main" tabindex="-1">
