@@ -13,7 +13,7 @@ const app = (type, name, path, description, extra) => ({ '@type': type, name, ur
 let partNo = 0;
 const part = (title, html) => row(`${++partNo}. ${title}`, html);
 const privacy = page({
-  path: '/privacy-policy.html', title: `개인정보 처리방침 | ${BRAND}`, desc: '모노랩스 스튜디오 웹사이트와 MonoGrid, MonoText, MonoCalc, MonoGoal의 개인정보 처리방침입니다.',
+  path: '/privacy-policy.html', title: `개인정보 처리방침 | ${BRAND}`, desc: '모노랩스 스튜디오 웹사이트와 MonoGrid, MonoText, MonoCalc, MonoGoal, MonoSheet의 개인정보 처리방침입니다.',
   body: `<header class="lead"><h1>개인정보 처리방침</h1><p>시행일: ${POLICY_DATE}<br>이전 시행일: ${POLICY_BEFORE}</p></header>
 ${part('개요', '<p>모노랩스 스튜디오는 한 사람이 유용하고 심플한 웹/앱을 만드는 곳입니다. 개인정보를 필요한 만큼만 다루고, 제품별로 수집 범위를 최소화하는 것을 원칙으로 합니다.</p>')}
 ${part('수집하는 정보', `<p>모노랩스 스튜디오 웹사이트는 회원가입을 제공하지 않으며, 방문자 개인을 직접 식별하기 위한 정보를 요구하지 않습니다.</p>
@@ -23,6 +23,7 @@ ${part('MonoGrid 데이터 처리', '<p>MonoGrid는 습관 이름, 아이콘, �
 ${part('MonoText 데이터 처리', '<p>MonoText에 입력한 텍스트는 글자수와 바이트 계산을 위해 현재 브라우저 안에서만 처리됩니다. 입력 내용은 모노랩스 스튜디오 서버로 전송되거나 저장되지 않습니다.</p>')}
 ${part('MonoCalc 데이터 처리', '<p>MonoCalc에 입력한 숫자는 퍼센트, 증감률, 할인가, 부가세 계산을 위해 현재 브라우저 안에서만 처리됩니다. 입력한 숫자와 계산 결과는 모노랩스 스튜디오 서버로 전송되거나 저장되지 않습니다.</p>')}
 ${part('MonoGoal 데이터 처리', '<p>MonoGoal(만다라트 만들기)에 적은 목표와 연도는 다시 열었을 때 이어 쓸 수 있도록 현재 브라우저의 저장 공간(localStorage)에만 저장됩니다. 이미지 저장과 인쇄도 브라우저 안에서 만들어지며, 적은 내용은 모노랩스 스튜디오 서버로 전송되거나 저장되지 않습니다. 표를 비우거나 브라우저의 사이트 데이터를 지우면 함께 지워집니다.</p>')}
+${part('MonoSheet 데이터 처리', '<p>MonoSheet(습관 기록표 만들기)에 적은 습관 이름은 다시 열었을 때 이어 쓸 수 있도록 현재 브라우저의 저장 공간(localStorage)에만 저장됩니다. 표 이미지와 인쇄용 종이도 브라우저 안에서 만들어지며, 적은 내용은 모노랩스 스튜디오 서버로 전송되거나 저장되지 않습니다.</p>')}
 ${part('오프사이드', `<p>오프사이드(offside-lab.com)는 별도로 운영하는 서비스이며, 개인정보 처리는 이 문서가 아니라 오프사이드의 개인정보처리방침을 따릅니다.</p><p>${link(OFFSIDE_PRIVACY, '오프사이드 개인정보처리방침')}</p>`)}
 ${part('웹사이트 접속 정보', `<p>모노랩스 스튜디오 홈페이지와 웹 도구는 Cloudflare를 통해 제공됩니다. 페이지를 전송하고 보호하는 과정에서 IP 주소, 브라우저 종류, 접속 시각 같은 접속 정보가 Cloudflare에서 처리될 수 있습니다. 모노랩스 스튜디오는 이 정보로 이용자를 추적하거나 분석하지 않습니다.</p><p>${link('https://www.cloudflare.com/ko-kr/privacypolicy/', 'Cloudflare 개인정보 처리방침')}</p>`)}
 ${part('제3자 제공', '<p>모노랩스 스튜디오는 사용자의 개인정보를 판매하지 않으며, 법령상 요구되는 경우를 제외하고 개인정보를 제3자에게 제공하지 않습니다.</p>')}
@@ -40,12 +41,13 @@ const pick = (products, slug) => {
 const detail = (products, slug, label) => link(`/${pick(products, slug).detailUrl}`, label);
 
 const support = ({ products }) => page({
-  path: '/support.html', title: `지원 | ${BRAND}`, desc: 'MonoGrid, MonoText, MonoCalc, MonoGoal, 오프사이드를 쓰다가 막혔을 때 확인할 것과 문의하는 방법입니다.',
+  path: '/support.html', title: `지원 | ${BRAND}`, desc: 'MonoGrid, MonoText, MonoCalc, MonoGoal, MonoSheet, 오프사이드를 쓰다가 막혔을 때 확인할 것과 문의하는 방법입니다.',
   body: `<header class="lead"><h1>지원</h1><p>모노랩스 스튜디오 제품을 쓰다가 문제가 생겼거나, 새로운 제품 아이디어를 제안하고 싶다면 아래 안내를 확인해 주세요.</p></header>
 ${row('MonoGrid', `${ul(['iCloud 동기화는 동일한 Apple ID와 iCloud 활성화 상태를 확인해 주세요.', '위젯은 iOS 정책에 따라 업데이트 주기가 제한될 수 있습니다.', '과거 날짜 기록은 앱 안의 그리드에서 수정할 수 있습니다.'])}<p>${detail(products, 'monogrid', 'MonoGrid 자세히')}</p>`)}
 ${row('MonoText', `${ul(['입력한 텍스트는 서버로 전송되지 않습니다.', '복사가 되지 않으면 브라우저의 클립보드 권한을 확인해 주세요.', '바이트 계산은 UTF-8 기준입니다.'])}<p>${detail(products, 'monotext', 'MonoText 바로 쓰기')}</p>`)}
 ${row('MonoCalc', `${ul(['입력한 숫자는 서버로 전송되지 않습니다.', '결과 숫자를 누르면 복사됩니다. 복사가 되지 않으면 브라우저의 클립보드 권한을 확인해 주세요.', '부가세는 10%, 원 단위 반올림 기준입니다.'])}<p>${detail(products, 'monocalc', 'MonoCalc 바로 쓰기')}</p>`)}
 ${row('MonoGoal', `${ul(['적은 내용은 서버로 전송되지 않고 이 브라우저에만 저장됩니다. 다른 기기나 다른 브라우저에서는 보이지 않습니다.', '사생활 보호 모드에서는 저장되지 않을 수 있습니다. 닫기 전에 이미지로 남겨 주세요.', '인쇄가 두 장으로 나오면 인쇄 창에서 용지를 A4, 배율을 100%로 맞춰 주세요.', '아이폰에서는 이미지 저장을 누른 뒤 공유 창에서 이미지 저장을 고르면 사진 앱에 들어갑니다.'])}<p>${detail(products, 'monogoal', '만다라트 만들기 바로 쓰기')}</p>`)}
+${row('MonoSheet', `${ul(['습관 이름은 서버로 전송되지 않고 이 브라우저에만 저장됩니다.', '인쇄가 두 장으로 나오거나 잘리면 인쇄 창에서 용지를 A4, 배율을 100%로 맞춰 주세요.', '굿노트 같은 필기 앱에는 저장한 이미지를 불러오거나, 인쇄 창에서 PDF로 저장해 넣으면 됩니다.', '공휴일은 표시하지 않습니다. 토요일과 일요일만 옅게 구분합니다.'])}<p>${detail(products, 'monosheet', '습관 기록표 만들기 바로 쓰기')}</p>`)}
 ${row('오프사이드', `<p>게임 문의와 오류 제보는 오프사이드에서 따로 받습니다.</p><p>${link('https://offside-lab.com/faq/', '오프사이드 자주 묻는 질문')}</p><p>${mailTo('contact@offside-lab.com')}</p>`)}
 ${row('앱에 문제가 있을 때', ul(['최신 버전으로 업데이트', '앱 재실행', '기기 재시작', '네트워크와 iCloud 상태 확인']))}
 ${row('연락하기', `<p>제품명, 사용 기기, iOS/브라우저 버전, 문제 상황을 함께 보내 주시면 더 빠르게 확인할 수 있습니다.</p><p>반복해서 겪는 불편함, 하루 한 번 쓰고 싶은 작은 도구, 기존 제품의 개선점도 보내 주세요.</p>${mail}`)}`,
@@ -144,6 +146,29 @@ ${row('예시', `<div class="mini" role="img" aria-label="만다라트 예시. �
 ${row('적은 것은 여기에만', `<p>적은 목표는 서버로 전송되지 않습니다. 이 브라우저에만 저장되어 다음에 열면 그대로 이어 쓸 수 있고, 비우기를 누르면 지워집니다. 가입도 광고도 없습니다.</p><p>${link('/privacy-policy.html', '개인정보 처리방침')}</p>`)}`,
 });
 
+// MonoSheet: 습관 칸은 열 개를 미리 두고 쓰는 만큼만 보인다 (static/assets/sheet.js)
+const HABIT_HINTS = ['책 읽기', '산책', '물 마시기'];
+const monosheet = ({ products }) => page({
+  path: '/products/monosheet.html', script: 'sheet.js', title: `습관 기록표 만들기 | 달마다 뽑는 해빗 트래커 양식·습관 체크표 MonoSheet | ${BRAND}`, desc: '달과 습관 이름을 넣으면 날짜와 요일이 맞는 A4 한 장짜리 습관 체크표가 바로 나오는 무료 습관 기록표 만들기 도구입니다. 해빗 트래커 양식을 내려받지 않고 여기서 인쇄하거나 이미지로 저장합니다. 가입 없이 이 브라우저에만 저장합니다.',
+  ld: app('WebApplication', 'MonoSheet', '/products/monosheet.html', '달과 습관 이름을 넣으면 A4 한 장짜리 월간 습관 체크표를 만들어 주는 무료 웹 도구', { alternateName: '습관 기록표 만들기', operatingSystem: 'Web', applicationCategory: 'ProductivityApplication' }),
+  body: `<section class="tool ms fit" aria-label="습관 기록표 만들기">
+  <header class="lead"><h1>습관 기록표 만들기</h1><p>달과 습관을 적으면 한 달 체크표가 됩니다.</p></header>
+  ${NOJS}
+  <div class="side">
+    <div class="month"><button type="button" class="soft" id="prev" aria-label="이전 달">‹</button><p id="when" aria-live="polite">2027년 1월</p><button type="button" class="soft" id="later" aria-label="다음 달">›</button></div>
+    <ol class="habits" id="habits">${Array.from({ length: 10 }, (_, i) => `<li${i > 2 ? ' hidden' : ''}><input type="text" maxlength="20" aria-label="습관 ${i + 1}"${HABIT_HINTS[i] ? ` placeholder="${HABIT_HINTS[i]}"` : ''} autocomplete="off" spellcheck="false" enterkeyhint="next"><button type="button" aria-label="습관 ${i + 1} 빼기">×</button></li>`).join('')}</ol>
+    <button type="button" class="soft" id="add">습관 더하기</button>
+    <div class="acts"><button type="button" class="btn" id="print">A4 인쇄</button><button type="button" class="soft" id="png">이미지 저장</button></div>
+    <p class="said" id="said" role="status"></p>
+  </div>
+  <div class="paper" id="paper"></div>
+  <p class="next">종이 대신 앱에서 3개만. MonoGrid는 습관을 세 개까지만 받고, 하루를 한 칸으로 적습니다. ${link(pick(products, 'monogrid').primaryUrl, 'App Store에서 MonoGrid 보기')}</p>
+</section>
+${row('이런 표가 나옵니다', ul(['고른 달의 날짜 수와 요일이 그대로 들어갑니다. 토요일과 일요일은 옅게 구분합니다.', '습관 이름이 맨 위에 인쇄됩니다. 이름을 비워 두면 손으로 적을 줄이 생깁니다.', '습관이 적으면 날마다 한 줄 메모를 적을 자리가 함께 나옵니다.', 'A4 한 장에 맞춰 나오고, 같은 비율의 이미지로도 저장됩니다.']))}
+${row('쓰는 법', `${steps([['달을 고릅니다.', '화살표로 앞뒤 달로 옮깁니다.'], ['습관을 적습니다.', '세 개로 시작해 열 개까지 더할 수 있습니다. 적을수록 오래 갑니다.'], ['인쇄하거나 저장합니다.', '잘 보이는 곳에 붙이고 하루에 한 칸씩 채웁니다.']])}<p>해빗 트래커 양식 파일을 찾아 내려받을 필요 없이, 달마다 여기서 새로 뽑으면 됩니다. 굿노트 같은 필기 앱에는 저장한 이미지를 불러와 쓰면 됩니다.</p>`)}
+${row('적은 것은 여기에만', `<p>습관 이름은 서버로 전송되지 않습니다. 이 브라우저에만 저장되어 다음 달에 다시 열면 그대로 남아 있습니다. 가입도 광고도 없습니다.</p><p>${link('/privacy-policy.html', '개인정보 처리방침')}</p>`)}`,
+});
+
 const lost = page({
   title: `빈 칸입니다 | ${BRAND}`, desc: '찾으시는 페이지가 없습니다.',
   body: `<section class="lost"><div class="grid9" aria-hidden="true">${'<i></i>'.repeat(9)}</div><h1>여기는 빈 칸입니다.</h1><p>찾으시는 페이지가 없거나 자리를 옮겼습니다.</p><p class="go">${link('/', '처음으로', 'btn')}${link('/support.html', '지원')}</p></section>`,
@@ -156,5 +181,6 @@ export default (data) => ({
   'products/monotext.html': monotext,
   'products/monocalc.html': monocalc,
   'products/monogoal.html': monogoal(data),
+  'products/monosheet.html': monosheet(data),
   '404.html': lost,
 });

@@ -188,8 +188,8 @@ figcaption{margin-top:8px;color:var(--soft);font-size:14px;line-height:1.5}
 /* 종이로 내보내는 도구들. 먼저 MonoGoal: 가운데 블록이 맨 앞에 있고, 자리는 grid-area 로 정한다 */
 .sub main:has(>.fit){padding-top:8px}
 .mg{gap:14px;margin:0 0 56px}
-.mg .lead h1{font-size:clamp(26px,7.4vw,50px)}
-.mg .lead p{margin-top:4px;font-size:15.5px}
+.fit .lead h1{font-size:clamp(26px,7.4vw,50px)}
+.fit .lead p{margin-top:4px;font-size:15.5px}
 @media (max-width:699px){.mg .lead p span{display:none}}
 .board{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
 .board::-webkit-scrollbar{display:none}
@@ -249,6 +249,24 @@ figcaption{margin-top:8px;color:var(--soft);font-size:14px;line-height:1.5}
  .mg .lead{align-self:end;padding-top:6vh}.mg .lead p{margin-top:12px;font-size:18px}
  .mg .side{max-width:360px}.acts{margin-top:22px}
 }
+/* 월간 습관 기록표 (MonoSheet). 종이는 어두운 화면에서도 흰색이다 */
+.ms{gap:18px;margin:0 0 56px}
+.month{display:flex;align-items:center;gap:8px}
+.month p{flex:1;text-align:center;font-size:22px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.month .soft{width:48px;padding:0;font-size:22px;line-height:1}
+.habits{display:grid;gap:8px;margin-top:14px}
+.habits li{display:grid;grid-template-columns:1fr 44px;gap:4px;align-items:center}.habits li[hidden]{display:none}
+.habits button{min-height:44px;border:0;border-radius:10px;background:none;color:var(--soft);font-size:24px;line-height:1;cursor:pointer}
+.habits button:hover:not(:disabled){color:var(--ink)}.habits button:disabled{opacity:.3;cursor:default}
+#add{width:100%;margin-top:8px}
+.ms .next{margin-top:6px}
+.paper{background:#fff;border-radius:6px;box-shadow:0 0 0 1px var(--line),0 14px 44px rgba(15,17,20,.12);overflow:hidden;aspect-ratio:210/297}
+.paper canvas{height:auto}.paper.turn canvas{animation:rise .35s both}
+@media (min-width:900px){
+ .ms{grid-template-columns:minmax(300px,360px) auto;grid-template-rows:auto auto 1fr;column-gap:72px;justify-content:start;margin-bottom:80px}
+ .ms .lead{padding-top:4vh}.ms .lead p{margin-top:12px;font-size:18px}
+ .ms .next{grid-column:1;align-self:start}.ms .paper{grid-column:2;grid-row:1/4;width:min(calc((100svh - 132px)*.707),600px);align-self:start}
+}
 /* 인쇄: 화면 대신 A4 그림 한 장 (static/assets/paper.js) */
 .printout{display:none}
 @page paper{size:A4;margin:0}
@@ -259,4 +277,4 @@ figcaption{margin-top:8px;color:var(--soft);font-size:14px;line-height:1.5}
  .printout img{width:100%;height:auto;max-height:100vh;object-fit:contain;margin:auto;break-inside:avoid}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
-.w100{flex:100 1 0}.w65{flex:65 1 0}.w159{flex:159 1 0}.w150{flex:150 1 0}.w116{flex:116 1 0}.w134{flex:134 1 0}
+.w100{flex:100 1 0}.w65{flex:65 1 0}.w159{flex:159 1 0}.w150{flex:150 1 0}.w71{flex:71 1 0}.w116{flex:116 1 0}.w134{flex:134 1 0}

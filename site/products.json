@@ -119,6 +119,33 @@
       }
     },
     {
+      "slug": "monosheet",
+      "name": "MonoSheet",
+      "kind": "도구",
+      "tagline": "달과 습관을 적으면 나오는 월간 습관 기록표",
+      "description": "그 달의 날짜와 요일이 맞는 A4 한 장짜리 체크표를 바로 만듭니다. 인쇄하거나 이미지로 저장해 하루에 한 칸씩 채웁니다.",
+      "platforms": [
+        "웹"
+      ],
+      "releaseDate": "2026-12-18",
+      "price": "무료",
+      "detailUrl": "products/monosheet.html",
+      "primaryUrl": "products/monosheet.html",
+      "primaryLabel": "바로 쓰기",
+      "images": [
+        {
+          "src": "monosheet.webp",
+          "width": 900,
+          "height": 1273,
+          "alt": "MonoSheet로 만든 2027년 1월 습관 기록표. 책 읽기, 산책, 물 마시기 세 습관과 날짜, 요일, 메모 줄이 있다.",
+          "caption": "A4 한 장. 예시로 적은 습관입니다."
+        }
+      ],
+      "cell": {
+        "line": "한 달이 한 장"
+      }
+    },
+    {
       "slug": "offside",
       "name": "OFFSIDE",
       "nameKo": "오프사이드",
@@ -175,8 +202,8 @@
     },
     {
       "date": "2026-12",
-      "title": "MonoGoal",
-      "text": "새해 목표를 여든한 칸으로 푸는 만다라트 만들기 공개"
+      "title": "MonoGoal, MonoSheet",
+      "text": "만다라트 만들기와 월간 습관 기록표, 웹 도구 두 개 공개"
     }
   ]
 }
