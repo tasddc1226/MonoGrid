@@ -1,33 +1,35 @@
 import { brief, link, mail, mailTo, page, shots, SITE, BRAND, OFFSIDE_PRIVACY } from './common.mjs';
 
-const MONOGRID_STORE = 'https://apps.apple.com/app/id6758255486';
-
 // 처리방침을 고치면 이 날짜도 함께 고친다
 const POLICY_DATE = '2026년 12월 18일';
 const POLICY_BEFORE = '2026년 12월 17일';
 
 const row = (title, html) => `<section class="row"><h2>${title}</h2><div>${html}</div></section>`;
+const steps = (items) => `<ol class="steps">${items.map(([lead, text]) => `<li><strong>${lead}</strong> ${text}</li>`).join('')}</ol>`;
 const ul = (items) => `<ul class="dots">${items.map((i) => `<li>${i}</li>`).join('')}</ul>`;
 const app = (type, name, path, description, extra) => ({ '@type': type, name, url: `${SITE}${path}`, description, inLanguage: 'ko', offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' }, publisher: { '@type': 'Organization', name: BRAND, url: `${SITE}/` }, ...extra });
 
+// 처리방침의 항목 번호는 적힌 순서대로 매긴다. 서비스를 끼워 넣어도 뒤 번호를 고칠 필요가 없다
+let partNo = 0;
+const part = (title, html) => row(`${++partNo}. ${title}`, html);
 const privacy = page({
   path: '/privacy-policy.html', title: `개인정보 처리방침 | ${BRAND}`, desc: '모노랩스 스튜디오 웹사이트와 MonoGrid, MonoText, MonoCalc, MonoGoal의 개인정보 처리방침입니다.',
   body: `<header class="lead"><h1>개인정보 처리방침</h1><p>시행일: ${POLICY_DATE}<br>이전 시행일: ${POLICY_BEFORE}</p></header>
-${row('1. 개요', '<p>모노랩스 스튜디오는 한 사람이 유용하고 심플한 웹/앱을 만드는 곳입니다. 개인정보를 필요한 만큼만 다루고, 제품별로 수집 범위를 최소화하는 것을 원칙으로 합니다.</p>')}
-${row('2. 수집하는 정보', `<p>모노랩스 스튜디오 웹사이트는 회원가입을 제공하지 않으며, 방문자 개인을 직접 식별하기 위한 정보를 요구하지 않습니다.</p>
+${part('개요', '<p>모노랩스 스튜디오는 한 사람이 유용하고 심플한 웹/앱을 만드는 곳입니다. 개인정보를 필요한 만큼만 다루고, 제품별로 수집 범위를 최소화하는 것을 원칙으로 합니다.</p>')}
+${part('수집하는 정보', `<p>모노랩스 스튜디오 웹사이트는 회원가입을 제공하지 않으며, 방문자 개인을 직접 식별하기 위한 정보를 요구하지 않습니다.</p>
 <p>개별 앱 또는 웹 도구는 기능 제공을 위해 다음과 같은 정보를 기기 또는 사용자의 개인 클라우드에 저장할 수 있습니다.</p>
 ${ul(['사용자가 직접 입력한 콘텐츠와 설정', '앱 기능 제공을 위한 로컬 사용 기록', '문의 시 사용자가 직접 제공하는 이메일 주소와 문의 내용'])}`)}
-${row('3. MonoGrid 데이터 처리', '<p>MonoGrid는 습관 이름, 아이콘, 완료 기록, 설정 정보를 사용자의 기기와 개인 iCloud 계정에 저장합니다. 모노랩스 스튜디오 서버로 습관 데이터를 전송하거나 저장하지 않습니다.</p>')}
-${row('4. MonoText 데이터 처리', '<p>MonoText에 입력한 텍스트는 글자수와 바이트 계산을 위해 현재 브라우저 안에서만 처리됩니다. 입력 내용은 모노랩스 스튜디오 서버로 전송되거나 저장되지 않습니다.</p>')}
-${row('5. MonoCalc 데이터 처리', '<p>MonoCalc에 입력한 숫자는 퍼센트, 증감률, 할인가, 부가세 계산을 위해 현재 브라우저 안에서만 처리됩니다. 입력한 숫자와 계산 결과는 모노랩스 스튜디오 서버로 전송되거나 저장되지 않습니다.</p>')}
-${row('6. MonoGoal 데이터 처리', '<p>MonoGoal(만다라트 만들기)에 적은 목표와 연도는 다시 열었을 때 이어 쓸 수 있도록 현재 브라우저의 저장 공간(localStorage)에만 저장됩니다. 이미지 저장과 인쇄도 브라우저 안에서 만들어지며, 적은 내용은 모노랩스 스튜디오 서버로 전송되거나 저장되지 않습니다. 표를 비우거나 브라우저의 사이트 데이터를 지우면 함께 지워집니다.</p>')}
-${row('7. 오프사이드', `<p>오프사이드(offside-lab.com)는 별도로 운영하는 서비스이며, 개인정보 처리는 이 문서가 아니라 오프사이드의 개인정보처리방침을 따릅니다.</p><p>${link(OFFSIDE_PRIVACY, '오프사이드 개인정보처리방침')}</p>`)}
-${row('8. 웹사이트 접속 정보', `<p>모노랩스 스튜디오 홈페이지와 웹 도구는 Cloudflare를 통해 제공됩니다. 페이지를 전송하고 보호하는 과정에서 IP 주소, 브라우저 종류, 접속 시각 같은 접속 정보가 Cloudflare에서 처리될 수 있습니다. 모노랩스 스튜디오는 이 정보로 이용자를 추적하거나 분석하지 않습니다.</p><p>${link('https://www.cloudflare.com/ko-kr/privacypolicy/', 'Cloudflare 개인정보 처리방침')}</p>`)}
-${row('9. 제3자 제공', '<p>모노랩스 스튜디오는 사용자의 개인정보를 판매하지 않으며, 법령상 요구되는 경우를 제외하고 개인정보를 제3자에게 제공하지 않습니다.</p>')}
-${row('10. 데이터 삭제', '<p>앱을 삭제하면 기기에 저장된 데이터가 삭제됩니다. 웹 도구가 브라우저에 저장한 내용은 도구 안의 비우기 단추나 브라우저의 사이트 데이터 삭제로 지울 수 있습니다. iCloud에 동기화된 데이터는 사용자의 Apple ID iCloud 저장 공간 관리 화면에서 삭제할 수 있습니다.</p>')}
-${row('11. 아동 개인정보', '<p>모노랩스 스튜디오는 13세 미만 아동의 개인정보를 의도적으로 수집하지 않습니다.</p>')}
-${row('12. 변경 사항', '<p>본 개인정보 처리방침은 제품 추가, 법령 변경, 운영 방식 변경에 따라 업데이트될 수 있습니다. 중요한 변경 사항은 본 페이지를 통해 안내합니다.</p>')}
-${row('13. 문의', `<p>개인정보 처리에 관한 문의는 아래 이메일로 보내주세요.</p>${mail}`)}`,
+${part('MonoGrid 데이터 처리', '<p>MonoGrid는 습관 이름, 아이콘, 완료 기록, 설정 정보를 사용자의 기기와 개인 iCloud 계정에 저장합니다. 모노랩스 스튜디오 서버로 습관 데이터를 전송하거나 저장하지 않습니다.</p>')}
+${part('MonoText 데이터 처리', '<p>MonoText에 입력한 텍스트는 글자수와 바이트 계산을 위해 현재 브라우저 안에서만 처리됩니다. 입력 내용은 모노랩스 스튜디오 서버로 전송되거나 저장되지 않습니다.</p>')}
+${part('MonoCalc 데이터 처리', '<p>MonoCalc에 입력한 숫자는 퍼센트, 증감률, 할인가, 부가세 계산을 위해 현재 브라우저 안에서만 처리됩니다. 입력한 숫자와 계산 결과는 모노랩스 스튜디오 서버로 전송되거나 저장되지 않습니다.</p>')}
+${part('MonoGoal 데이터 처리', '<p>MonoGoal(만다라트 만들기)에 적은 목표와 연도는 다시 열었을 때 이어 쓸 수 있도록 현재 브라우저의 저장 공간(localStorage)에만 저장됩니다. 이미지 저장과 인쇄도 브라우저 안에서 만들어지며, 적은 내용은 모노랩스 스튜디오 서버로 전송되거나 저장되지 않습니다. 표를 비우거나 브라우저의 사이트 데이터를 지우면 함께 지워집니다.</p>')}
+${part('오프사이드', `<p>오프사이드(offside-lab.com)는 별도로 운영하는 서비스이며, 개인정보 처리는 이 문서가 아니라 오프사이드의 개인정보처리방침을 따릅니다.</p><p>${link(OFFSIDE_PRIVACY, '오프사이드 개인정보처리방침')}</p>`)}
+${part('웹사이트 접속 정보', `<p>모노랩스 스튜디오 홈페이지와 웹 도구는 Cloudflare를 통해 제공됩니다. 페이지를 전송하고 보호하는 과정에서 IP 주소, 브라우저 종류, 접속 시각 같은 접속 정보가 Cloudflare에서 처리될 수 있습니다. 모노랩스 스튜디오는 이 정보로 이용자를 추적하거나 분석하지 않습니다.</p><p>${link('https://www.cloudflare.com/ko-kr/privacypolicy/', 'Cloudflare 개인정보 처리방침')}</p>`)}
+${part('제3자 제공', '<p>모노랩스 스튜디오는 사용자의 개인정보를 판매하지 않으며, 법령상 요구되는 경우를 제외하고 개인정보를 제3자에게 제공하지 않습니다.</p>')}
+${part('데이터 삭제', '<p>앱을 삭제하면 기기에 저장된 데이터가 삭제됩니다. 웹 도구가 브라우저에 저장한 내용은 도구 안의 비우기 단추나 브라우저의 사이트 데이터 삭제로 지울 수 있습니다. iCloud에 동기화된 데이터는 사용자의 Apple ID iCloud 저장 공간 관리 화면에서 삭제할 수 있습니다.</p>')}
+${part('아동 개인정보', '<p>모노랩스 스튜디오는 13세 미만 아동의 개인정보를 의도적으로 수집하지 않습니다.</p>')}
+${part('변경 사항', '<p>본 개인정보 처리방침은 제품 추가, 법령 변경, 운영 방식 변경에 따라 업데이트될 수 있습니다. 중요한 변경 사항은 본 페이지를 통해 안내합니다.</p>')}
+${part('문의', `<p>개인정보 처리에 관한 문의는 아래 이메일로 보내주세요.</p>${mail}`)}`,
 });
 
 const pick = (products, slug) => {
@@ -121,7 +123,7 @@ const block = (t) => `<div class="blk" role="group" aria-label="${t < 0 ? '가�
 }).join('')}</div>`;
 const EXAMPLE = ['몸', '잠', '먹는 것', '일', '나를 돌보는 한 해', '배움', '사람', '돈', '쉼'];
 
-const monogoal = page({
+const monogoal = ({ products }) => page({
   path: '/products/monogoal.html', script: 'goal.js', title: `만다라트 만들기 | 바로 쓰는 만다라트 양식·계획표 MonoGoal | ${BRAND}`, desc: '빈 만다라트 양식에 바로 적는 무료 만다라트 만들기 도구입니다. 가운데 목표와 여덟 갈래를 쓰면 81칸 만다라트 계획표가 채워지고, 이미지 저장과 A4 인쇄, 휴대폰 잠금화면 크기 저장까지 됩니다. 가입 없이 이 브라우저에만 저장합니다.',
   ld: app('WebApplication', 'MonoGoal', '/products/monogoal.html', '빈 만다라트 양식에 바로 적고 이미지와 A4로 내보내는 무료 만다라트 만들기 도구', { alternateName: '만다라트 만들기', operatingSystem: 'Web', applicationCategory: 'ProductivityApplication' }),
   body: `<section class="tool mg fit" aria-label="만다라트 만들기">
@@ -133,11 +135,11 @@ const monogoal = page({
     <div class="acts"><button type="button" class="btn" id="png">이미지 저장</button><button type="button" class="soft" id="lock">잠금화면용 저장</button><button type="button" class="soft" id="print">A4 인쇄</button></div>
     <div class="bar"><span class="yr"><label for="year">연도</label><input id="year" type="text" inputmode="numeric" maxlength="4" value="2027" autocomplete="off"></span><button type="button" class="plain" id="clear">비우기</button></div>
     <p class="said" id="said" role="status"></p>
-    <p class="next" id="next" hidden>매일 할 행동 3개만 골라 MonoGrid에서 체크해 보세요. ${link(MONOGRID_STORE, 'App Store에서 MonoGrid 보기')}</p>
+    <p class="next" id="next" hidden>매일 할 행동 3개만 골라 MonoGrid에서 체크해 보세요. ${link(pick(products, 'monogrid').primaryUrl, 'App Store에서 MonoGrid 보기')}</p>
   </div>
 </section>
 ${row('만다라트란', '<p>만다라트는 목표 하나를 여든한 칸으로 풀어 쓰는 계획표입니다. 가운데에 이루고 싶은 것을 적고, 둘레 여덟 칸에 그 목표로 가는 길을 적습니다. 여덟 갈래는 다시 바깥 표의 가운데가 되고, 그 둘레에 실천할 일을 여덟 개씩 적습니다.</p><p>새해 계획, 시험과 취업 준비, 한 해 돌아보기에 많이 씁니다. 큰 목표가 오늘 할 수 있는 작은 일로 바뀌는 것이 좋은 점입니다.</p>')}
-${row('쓰는 법', `<ol class="steps"><li><strong>가운데 칸에 목표 하나.</strong> 올해 가장 이루고 싶은 것을 짧게 적습니다.</li><li><strong>둘레 여덟 칸에 갈래.</strong> 목표를 이루는 데 필요한 것을 나눠 적습니다. 적는 대로 바깥 표의 가운데에 옮겨집니다.</li><li><strong>갈래마다 실천 여덟 개.</strong> 오늘 바로 할 수 있을 만큼 작게 적습니다. 다 채우지 않아도 괜찮습니다.</li></ol><p>다 적었으면 이미지로 저장하거나 A4로 인쇄해 잘 보이는 곳에 둡니다. 만다라트 양식 파일을 내려받을 필요 없이 여기서 바로 채우고 내보냅니다.</p>`)}
+${row('쓰는 법', `${steps([['가운데 칸에 목표 하나.', '올해 가장 이루고 싶은 것을 짧게 적습니다.'], ['둘레 여덟 칸에 갈래.', '목표를 이루는 데 필요한 것을 나눠 적습니다. 적는 대로 바깥 표의 가운데에 옮겨집니다.'], ['갈래마다 실천 여덟 개.', '오늘 바로 할 수 있을 만큼 작게 적습니다. 다 채우지 않아도 괜찮습니다.']])}<p>다 적었으면 이미지로 저장하거나 A4로 인쇄해 잘 보이는 곳에 둡니다. 만다라트 양식 파일을 내려받을 필요 없이 여기서 바로 채우고 내보냅니다.</p>`)}
 ${row('예시', `<div class="mini" role="img" aria-label="만다라트 예시. 가운데 목표는 나를 돌보는 한 해, 둘레 여덟 갈래는 ${EXAMPLE.filter((_, i) => i !== 4).join(', ')}.">${EXAMPLE.map((t, i) => `<span${i === 4 ? ' class="core"' : ''}>${t}</span>`).join('')}</div><p>‘몸’이라는 갈래 아래에는 아침 스트레칭 5분, 주 3회 30분 걷기처럼 실천할 일을 적습니다.</p><p><button type="button" class="soft" id="sample">예시로 채워 보기</button></p>`)}
 ${row('적은 것은 여기에만', `<p>적은 목표는 서버로 전송되지 않습니다. 이 브라우저에만 저장되어 다음에 열면 그대로 이어 쓸 수 있고, 비우기를 누르면 지워집니다. 가입도 광고도 없습니다.</p><p>${link('/privacy-policy.html', '개인정보 처리방침')}</p>`)}`,
 });
@@ -153,6 +155,6 @@ export default (data) => ({
   'products/monogrid.html': monogrid(pick(data.products, 'monogrid')),
   'products/monotext.html': monotext,
   'products/monocalc.html': monocalc,
-  'products/monogoal.html': monogoal,
+  'products/monogoal.html': monogoal(data),
   '404.html': lost,
 });

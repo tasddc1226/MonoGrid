@@ -18,7 +18,8 @@ export const sayer = (el, ms = 3200) => {
 
 /** 캔버스는 이미 받아 둔 글꼴만 쓴다. 그릴 글자가 든 조각을 먼저 받는다. */
 export const fonts = async (text) => {
-  try { await Promise.all([400, 600, 700].map((w) => document.fonts.load(`${w} 40px "Wanted Sans"`, text || '가'))); } catch { /* 기본 글꼴로 그린다 */ }
+  // 굵기 400~700 이 한 파일(가변 글꼴)이라 한 번만 청하면 된다
+  try { await document.fonts.load('600 40px "Wanted Sans"', text || '가'); } catch { /* 기본 글꼴로 그린다 */ }
 };
 
 export const sheet = (w, h, bg) => {
@@ -71,10 +72,12 @@ export const fitText = (ctx, text, x, y, w, h, { weight = 500, color, max, min, 
     size = Math.max(min, size * 0.92);
   }
   // 줄 수는 그대로 두고 너비를 좁혀 줄 길이를 고르게 한다 (마지막 줄에 한 글자만 남지 않게)
-  const widest = Math.max(...text.trim().split(/\s+/).map((word) => ctx.measureText(word).width)); // 낱말은 쪼개지 않는다
-  for (let lo = Math.min(w, Math.max(w * 0.4, widest)), hi = w, i = 0; rows.length > 1 && i < 7; i++) {
-    const mid = (lo + hi) / 2, tried = wrap(ctx, text, mid);
-    if (tried.length <= rows.length) { rows = tried; hi = mid; } else lo = mid;
+  if (rows.length > 1) {
+    const widest = Math.max(...text.trim().split(/\s+/).map((word) => ctx.measureText(word).width)); // 낱말은 쪼개지 않는다
+    for (let lo = Math.min(w, Math.max(w * 0.4, widest)), hi = w; hi - lo > 2;) {
+      const mid = (lo + hi) / 2, tried = wrap(ctx, text, mid);
+      if (tried.length <= rows.length) { rows = tried; hi = mid; } else lo = mid;
+    }
   }
   const room = Math.max(1, Math.floor(h / (size * lh)));
   if (rows.length > room) { rows = rows.slice(0, room); rows[room - 1] = `${rows[room - 1].slice(0, -1)}…`; }
@@ -85,7 +88,7 @@ export const fitText = (ctx, text, x, y, w, h, { weight = 500, color, max, min, 
 // 아이폰·아이패드는 내려받으면 파일 앱으로 들어가서 찾기 어렵다. 공유 시트를 열어 사진 앱에 넣게 한다
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 /** PNG 로 저장한다. */
-export const save = async (canvas, name) => {
+const save = async (canvas, name) => {
   const blob = await new Promise((done) => { canvas.toBlob(done, 'image/png'); });
   if (!blob) return 'failed';
   if (IOS && navigator.canShare) {
@@ -114,14 +117,27 @@ const printout = (canvas) => {
   img.src = canvas.toDataURL('image/png');
   return img;
 };
-export const print = async (canvas) => {
+const print = async (canvas) => {
   const img = printout(canvas);
   try { await img.decode(); } catch { /* 그대로 인쇄한다 */ }
   fresh = true;
   window.print();
 };
-/** 브라우저 메뉴나 단축키로 인쇄해도 같은 종이가 나오게 한다. */
-export const onPrint = (draw) => {
+
+export const A4 = [2480, 3508]; // 300dpi
+
+/** 저장 단추. 글꼴을 받고, 그리고, 저장한 뒤 큰 캔버스를 바로 놓아 준다. */
+export const saveButton = (btn, { say, letters, draw, name }) => btn.addEventListener('click', async () => {
+  await fonts(letters());
+  const canvas = draw();
+  const how = await save(canvas, name());
+  canvas.width = 0;
+  if (how === 'saved') say('이미지를 저장했습니다.');
+  if (how === 'failed') say('이미지를 만들지 못했습니다.');
+});
+/** 인쇄 단추. 브라우저 메뉴나 단축키로 인쇄해도 같은 종이가 나오게 한다. */
+export const printButton = (btn, { letters, draw }) => {
+  btn.addEventListener('click', async () => { await fonts(letters()); print(draw()); });
   addEventListener('beforeprint', () => { if (!fresh) printout(draw()); });
   addEventListener('afterprint', () => { fresh = false; });
 };

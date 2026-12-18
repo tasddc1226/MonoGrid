@@ -1,5 +1,5 @@
 // 적은 목표는 이 브라우저(localStorage)에만 남는다. 어디로도 보내지 않는다.
-import { $, touch, SITE, store, sayer, fonts, sheet, box, label, fitText, save, print, onPrint } from './paper.js';
+import { $, touch, SITE, A4, store, sayer, fonts, sheet, box, label, fitText, saveButton, printButton } from './paper.js';
 
 const board = $('board'), hint = $('hint'), year = $('year'), next = $('next'), all = $('all');
 const say = sayer($('said'));
@@ -14,20 +14,15 @@ const PLACE = [4, ...AROUND]; // 블록이 놓인 순서 → 표에서의 자리
 // 같은 열쇠(data-k)를 가진 칸은 같은 글을 보여 준다: 가운데 블록의 둘레 칸과 바깥 블록의 가운데 칸
 const peers = {};
 for (const c of cells) (peers[c.dataset.k] ||= []).push(c);
-const data = { year: '2027', cells: {} };
+const data = { year: year.value, cells: {} };
 const value = (k) => data.cells[k] || '';
-const keyAt = (B, p) => {
-  if (B === 4) return p === 4 ? 'g' : `t${AROUND.indexOf(p)}`;
-  const t = AROUND.indexOf(B);
-  return p === 4 ? `t${t}` : `a${t}-${AROUND.indexOf(p)}`;
-};
 
 // 화살표로 옮겨 다닐 때 쓰는 9×9 자리표
 const at = Array.from({ length: 9 }, () => []);
 const where = new Map();
 blocks.forEach((b, i) => [...b.querySelectorAll('textarea')].forEach((c, p) => {
   const row = Math.floor(PLACE[i] / 3) * 3 + Math.floor(p / 3), col = (PLACE[i] % 3) * 3 + (p % 3);
-  at[row][col] = c; where.set(c, [row, col, i]);
+  at[row][col] = c; where.set(c, [row, col]);
 }));
 // 엔터로 넘어가는 순서: 목표, 여덟 갈래, 갈래마다 실천 여덟 개
 const order = ['g', ...AROUND.map((_, t) => `t${t}`), ...AROUND.flatMap((_, t) => AROUND.map((__, a) => `a${t}-${a}`))].map((k) => peers[k][0]);
@@ -35,6 +30,7 @@ const order = ['g', ...AROUND.map((_, t) => `t${t}`), ...AROUND.flatMap((_, t) =
 // 글이 칸에 들어갈 때까지 글자 크기를 한 단계씩 줄인다
 const fit = (c) => {
   const cell = c.parentNode;
+  if (!c.value) { cell.dataset.s = 0; c.style.height = ''; return; } // 빈 칸은 잴 것이 없다
   for (let s = 0; s < 4; s++) {
     cell.dataset.s = s;
     c.style.height = '0';
@@ -43,13 +39,20 @@ const fit = (c) => {
     if (h <= cell.clientHeight) break;
   }
 };
-const paint = (c) => { c.parentNode.classList.toggle('on', Boolean(c.value.trim())); fit(c); };
-// 지금 타자 중인 칸(from)의 값은 건드리지 않는다. 한글 조합이 깨지지 않게
-const set = (k, v, from) => {
+const fitAll = () => cells.forEach(fit);
+// 지금 타자 중인 칸(from)의 값은 건드리지 않는다. 한글 조합이 깨지지 않게.
+// 여러 칸을 한꺼번에 바꿀 때는 bulk 로 넘기고 끝에 fitAll 을 한 번만 부른다
+const set = (k, v, from, bulk) => {
   if (v.trim()) data.cells[k] = v; else delete data.cells[k];
-  for (const c of peers[k]) { if (c !== from) c.value = v; paint(c); }
+  for (const c of peers[k]) {
+    if (c !== from) c.value = v;
+    c.parentNode.classList.toggle('on', Boolean(v.trim()));
+    if (!bulk) fit(c);
+  }
 };
 
+const dotOf = blocks.map((_, i) => dots.find((d) => Number(d.dataset.go) === i));
+const persist = () => { if (!db.set({ v: 1, ...data })) say('이 브라우저에는 저장할 수 없습니다. 닫기 전에 이미지로 남겨 주세요.'); };
 let ready = false, timer;
 const wave = (el, ms) => { el.classList.add('wave'); setTimeout(() => el.classList.remove('wave'), ms); };
 const progress = () => {
@@ -59,8 +62,7 @@ const progress = () => {
     const n = [...b.querySelectorAll('textarea')].filter((c) => c.value.trim()).length;
     if (ready && n === 9 && !b.classList.contains('whole') && filled < 81) wave(b, 1100);
     b.classList.toggle('whole', n === 9);
-    const dot = dots.find((d) => Number(d.dataset.go) === i);
-    dot.classList.toggle('some', n > 0); dot.classList.toggle('whole', n === 9);
+    dotOf[i].classList.toggle('some', n > 0); dotOf[i].classList.toggle('whole', n === 9);
   });
   if (ready && filled === 81 && !board.classList.contains('done')) wave(board, 2200);
   board.classList.toggle('done', filled === 81);
@@ -72,7 +74,7 @@ const progress = () => {
 };
 const keep = () => {
   clearTimeout(timer);
-  timer = setTimeout(() => { if (!db.set({ v: 1, ...data })) say('이 브라우저에는 저장할 수 없습니다. 닫기 전에 이미지로 남겨 주세요.'); progress(); }, 350);
+  timer = setTimeout(() => { persist(); progress(); }, 350);
 };
 
 board.addEventListener('input', (e) => {
@@ -85,28 +87,36 @@ board.addEventListener('input', (e) => {
 
 // 휴대폰: 블록 하나씩 옆으로 넘긴다. 전체 보기에서는 블록을 눌러 그 블록으로 들어간다
 const narrowAll = () => !wide.matches && board.classList.contains('all');
-const shown = () => Math.round(board.scrollLeft / (board.clientWidth + 12));
-const mark = () => { const now = narrowAll() || wide.matches ? -1 : shown(); for (const d of dots) d.setAttribute('aria-current', Number(d.dataset.go) === now); };
-const go = (i, smooth = true) => board.scrollTo({ left: blocks[i].offsetLeft - blocks[0].offsetLeft, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
+const pitch = () => blocks[1].offsetLeft - blocks[0].offsetLeft; // 블록 하나의 너비와 사이 틈
+const shown = () => Math.round(board.scrollLeft / pitch());
+let marked;
+const mark = () => {
+  const now = wide.matches || board.classList.contains('all') ? -1 : shown();
+  if (now === marked) return;
+  marked = now;
+  dotOf.forEach((d, i) => d.setAttribute('aria-current', i === now));
+};
+const go = (i, smooth = true) => board.scrollTo({ left: i * pitch(), behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
 const mode = (on) => {
   board.classList.toggle('all', on);
   all.setAttribute('aria-pressed', on);
   all.textContent = on ? '한 블록씩 보기' : '전체 보기';
-  for (const c of cells) { c.readOnly = narrowAll(); c.tabIndex = narrowAll() ? -1 : 0; }
-  cells.forEach(fit); mark();
+  const locked = narrowAll();
+  for (const c of cells) { c.readOnly = locked; c.tabIndex = locked ? -1 : 0; }
+  mark();
 };
 const focus = (c) => {
-  if (narrowAll()) mode(false);
+  if (narrowAll()) { mode(false); fitAll(); }
   c.focus(); c.setSelectionRange(c.value.length, c.value.length);
 };
-all.addEventListener('click', () => { const i = shown(); mode(!board.classList.contains('all')); if (!narrowAll()) go(i, false); });
+all.addEventListener('click', () => { const i = Math.max(0, marked); mode(!board.classList.contains('all')); fitAll(); if (!narrowAll()) go(i, false); });
 board.addEventListener('click', (e) => {
   if (!narrowAll()) return;
   const i = blocks.indexOf(e.target.closest('.blk'));
   if (i < 0) return;
-  mode(false); go(i, false);
+  mode(false); fitAll(); go(i, false);
 });
-for (const d of dots) d.addEventListener('click', () => { if (narrowAll()) mode(false); go(Number(d.dataset.go)); });
+for (const d of dots) d.addEventListener('click', () => { if (narrowAll()) { mode(false); fitAll(); } go(Number(d.dataset.go)); });
 let ticking = false;
 board.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; mark(); }); } }, { passive: true });
 
@@ -143,7 +153,7 @@ const twice = (btn, ask, run, needed = () => true) => {
   btn.addEventListener('blur', rest);
 };
 const any = () => Object.keys(data.cells).length > 0;
-const fill = (map) => { data.cells = {}; for (const k of Object.keys(peers)) set(k, map[k] || ''); db.set({ v: 1, ...data }); progress(); };
+const fill = (map) => { for (const k of Object.keys(peers)) set(k, map[k] || '', null, true); fitAll(); persist(); progress(); };
 twice($('clear'), '한 번 더 누르면 비웁니다', () => { fill({}); say('표를 비웠습니다.'); if (!touch) focus(peers.g[0]); }, any);
 
 const SAMPLE = ['나를 돌보는 한 해',
@@ -172,12 +182,11 @@ const LOOK = {
 };
 const grid = (ctx, x, y, size, look) => {
   const far = size * 0.02, gap = size * 0.006, cell = (size - 2 * far - 6 * gap) / 9, pad = cell * 0.08;
-  const spot = (n) => Math.floor(n / 3) * (3 * cell + 2 * gap + far) + (n % 3) * (cell + gap);
-  for (let B = 0; B < 9; B++) for (let p = 0; p < 9; p++) {
-    const k = keyAt(B, p), text = value(k).trim();
+  const spot = (n) => Math.floor(n / 3) * (3 * cell + 2 * gap + far) + (n % 3) * (cell + gap); // 한 줄(0~8) 안의 자리
+  for (let row = 0; row < 9; row++) for (let col = 0; col < 9; col++) {
+    const k = at[row][col].dataset.k, text = value(k).trim();
     const kind = k === 'g' ? 'goal' : k[0] === 't' ? 'theme' : 'act';
-    const cx = x + spot((B % 3) * 3 + (p % 3)), cy = y + spot(Math.floor(B / 3) * 3 + Math.floor(p / 3));
-    // spot 은 가로·세로 한 줄(0~8) 안의 자리를 준다
+    const cx = x + spot(col), cy = y + spot(row);
     box(ctx, cx, cy, cell, cell, cell * 0.14, kind === 'act' ? (text ? look.act : look.empty) : look[kind], kind === 'goal' ? null : look.line);
     fitText(ctx, text, cx + pad, cy + pad, cell - pad * 2, cell - pad * 2, { weight: kind === 'goal' ? 700 : kind === 'theme' ? 600 : 500, color: kind === 'goal' ? look.onGoal : look.ink, max: cell * (kind === 'act' ? 0.19 : 0.22), min: cell * 0.105 });
   }
@@ -192,7 +201,7 @@ const draw = (kind) => {
     return canvas;
   }
   if (kind === 'a4') {
-    const [canvas, ctx] = sheet(2480, 3508, LOOK.paper.bg);
+    const [canvas, ctx] = sheet(...A4, LOOK.paper.bg);
     label(ctx, y, 224, 520, { size: 120, weight: 700, color: LOOK.paper.ink });
     grid(ctx, 220, 640, 2040, LOOK.paper);
     label(ctx, SITE, 2260, 3290, { size: 40, weight: 500, color: LOOK.paper.soft, align: 'right' });
@@ -205,29 +214,27 @@ const draw = (kind) => {
   return canvas;
 };
 const letters = () => `${Object.values(data.cells).join('')}${data.year}${SITE}`;
-const out = (id, kind, suffix) => $(id).addEventListener('click', async () => {
-  await fonts(letters());
-  const how = await save(draw(kind), `mandalart-${data.year || 'plan'}${suffix}.png`);
-  if (how === 'saved') say('이미지를 저장했습니다.');
-  if (how === 'failed') say('이미지를 만들지 못했습니다.');
-});
-out('png', 'square', '');
-out('lock', 'lock', '-lockscreen');
-$('print').addEventListener('click', async () => { await fonts(letters()); print(draw('a4')); });
-onPrint(() => draw('a4'));
+const name = (suffix) => () => `mandalart-${data.year || 'plan'}${suffix}.png`;
+saveButton($('png'), { say, letters, draw: () => draw('square'), name: name('') });
+saveButton($('lock'), { say, letters, draw: () => draw('lock'), name: name('-lockscreen') });
+printButton($('print'), { letters, draw: () => draw('a4') });
 
 // 시작
 const saved = db.get();
+// 11월부터는 다음 해의 계획을 세운다고 본다
+const today = new Date();
+data.year = String(today.getFullYear() + (today.getMonth() >= 10 ? 1 : 0));
 if (saved && typeof saved.cells === 'object' && saved.cells) {
-  for (const [k, v] of Object.entries(saved.cells)) if (peers[k] && typeof v === 'string' && v.trim()) data.cells[k] = v.slice(0, 40);
-  data.year = String(saved.year ?? '2027').slice(0, 4);
+  for (const [k, v] of Object.entries(saved.cells)) if (peers[k] && typeof v === 'string') set(k, v.slice(0, 40), null, true);
+  data.year = String(saved.year ?? data.year).slice(0, 4);
 }
 year.value = data.year;
-for (const [k, list] of Object.entries(peers)) for (const c of list) { c.value = value(k); paint(c); }
 mode(false);
 progress();
 ready = true;
 wide.addEventListener('change', () => mode(board.classList.contains('all')));
-new ResizeObserver(() => cells.forEach(fit)).observe(board);
-document.fonts.ready.then(() => { cells.forEach(fit); fonts(letters()); });
+// 글자 크기는 블록 너비(cqw)를 따르므로 너비가 바뀔 때만 다시 잰다. 처음 한 번은 여기서 잰다
+let width = 0;
+new ResizeObserver(([e]) => { if (e.contentRect.width !== width) { width = e.contentRect.width; fitAll(); } }).observe(board);
+document.fonts.ready.then(() => { fitAll(); fonts(letters()); });
 if (!touch && wide.matches) peers.g[0].focus({ preventScroll: true });
