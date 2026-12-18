@@ -82,11 +82,13 @@ export const fitText = (ctx, text, x, y, w, h, { weight = 500, color, max, min, 
   rows.forEach((row, i) => ctx.fillText(row, x + w / 2, top + i * size * lh + size * 0.04));
 };
 
-/** PNG 로 저장한다. 휴대폰에서는 공유 시트를 열어 사진 앱에 바로 넣을 수 있게 한다. */
+// 아이폰·아이패드는 내려받으면 파일 앱으로 들어가서 찾기 어렵다. 공유 시트를 열어 사진 앱에 넣게 한다
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+/** PNG 로 저장한다. */
 export const save = async (canvas, name) => {
   const blob = await new Promise((done) => { canvas.toBlob(done, 'image/png'); });
   if (!blob) return 'failed';
-  if (touch && navigator.canShare) {
+  if (IOS && navigator.canShare) {
     const file = new File([blob], name, { type: 'image/png' });
     if (navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file] }); return 'shared'; } catch (e) { if (e.name === 'AbortError') return 'cancel'; }

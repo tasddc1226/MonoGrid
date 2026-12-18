@@ -218,7 +218,10 @@ onPrint(() => draw('a4'));
 
 // 시작
 const saved = db.get();
-if (saved?.cells) { data.cells = saved.cells; data.year = String(saved.year ?? '2027'); }
+if (saved && typeof saved.cells === 'object' && saved.cells) {
+  for (const [k, v] of Object.entries(saved.cells)) if (peers[k] && typeof v === 'string' && v.trim()) data.cells[k] = v.slice(0, 40);
+  data.year = String(saved.year ?? '2027').slice(0, 4);
+}
 year.value = data.year;
 for (const [k, list] of Object.entries(peers)) for (const c of list) { c.value = value(k); paint(c); }
 mode(false);
