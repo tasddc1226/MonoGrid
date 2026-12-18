@@ -22,8 +22,8 @@ export const fonts = async (text) => {
   try { await document.fonts.load('600 40px "Wanted Sans"', text || '가'); } catch { /* 기본 글꼴로 그린다 */ }
 };
 
-export const sheet = (w, h, bg) => {
-  const canvas = document.createElement('canvas');
+/** 바탕을 칠한 캔버스. 미리보기처럼 자주 다시 그릴 때는 쓰던 캔버스를 넘겨 다시 쓴다. */
+export const sheet = (w, h, bg, canvas = document.createElement('canvas')) => {
   canvas.width = w; canvas.height = h;
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);

@@ -30,7 +30,7 @@ node site/build.mjs
 
 ## 종이로 내보내는 도구
 
-MonoGoal 처럼 이미지 저장과 A4 인쇄가 있는 도구는 `static/assets/paper.js` 를 함께 씁니다(브라우저 저장, 캔버스에 글 그리기, PNG 저장, 인쇄).
+MonoGoal, MonoSheet 처럼 이미지 저장과 A4 인쇄가 있는 도구는 `static/assets/paper.js` 를 함께 씁니다(브라우저 저장, 캔버스에 글 그리기, PNG 저장, 인쇄).
 인쇄는 화면을 그대로 찍지 않고 A4 그림 한 장을 만들어 종이에 올립니다(`src/style.css` 의 `.printout`).
 CSP 가 `style-src 'self'` 라서 HTML 에 `style="..."` 속성은 쓸 수 없습니다. 스크립트에서 `el.style` 로 바꾸는 것은 됩니다.
 
