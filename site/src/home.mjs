@@ -1,4 +1,4 @@
-import { esc, facts, link, shots, page, mail, SITE, VISION, THREADS, INSTAGRAM } from './common.mjs';
+import { esc, facts, link, shots, page, mail, SITE, BRAND, BRAND_EN, VISION, THREADS, INSTAGRAM } from './common.mjs';
 
 const VALUES = [
   ['하나만 잘합니다', 'MonoGrid는 습관을 세 개까지만 받습니다.'],
@@ -58,9 +58,9 @@ const years = (history) => Object.entries(Object.groupBy(history, (h) => h.date.
 }).join('');
 
 export default ({ products, history }) => page({
-  home: true, path: '/', title: '모노랩스 | 매일의 작은 번거로움을 덜어 주는 도구', desc: VISION, script: 'home.js',
+  home: true, path: '/', title: `${BRAND} | 매일의 작은 번거로움을 덜어 주는 도구`, desc: VISION, script: 'home.js',
   nav: [['#products', '도구'], ['#values', '지키는 것'], ['#record', '기록'], ['#contact', '연락']],
-  ld: { '@type': 'Organization', name: '모노랩스', alternateName: 'Monolabs', url: `${SITE}/`, logo: `${SITE}/apple-touch-icon.png`, description: VISION, sameAs: [THREADS, INSTAGRAM] },
+  ld: { '@type': 'Organization', name: BRAND, alternateName: BRAND_EN, url: `${SITE}/`, logo: `${SITE}/apple-touch-icon.png`, description: VISION, sameAs: [THREADS, INSTAGRAM] },
   body: `<div class="cells">
   <div class="track" aria-hidden="true"><div class="stage"><canvas></canvas></div></div>
   <section class="hero" data-scene="hero">
@@ -90,7 +90,7 @@ export default ({ products, history }) => page({
       <p>쓰다가 불편한 점이나 매일 되풀이하는 작은 번거로움이 있다면 들려주세요.</p>
       ${mail}
       <p class="links">${link(THREADS, 'Threads')}${link(INSTAGRAM, 'Instagram')}${link('/support.html', '지원')}${link('/privacy-policy.html', '개인정보 처리방침')}</p>
-      <p class="copy">© 2026 모노랩스</p>
+      <p class="copy">© 2026 ${BRAND}</p>
     </div>
   </div>
 </section>`,
