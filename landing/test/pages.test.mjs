@@ -47,6 +47,7 @@ test('실제로 없는 것을 약속하지 않고, 쓰지 않기로 한 말이 �
   }
   assert.match(plain(html['habit-lock']), /it doesn’t have this feature/); assert.match(plain(html['ko/habit-lock']), /이 기능은 아직 없습니다/);
   assert.match(plain(html['ja/habit-lock']), /この機能はまだありません。アプリは、まだ日本語に対応していません。/); assert.match(pub('_headers'), /X-Robots-Tag: noindex/);
+  assert.match(pub('_headers'), /^\/\*\n(  .*\n)*  Cache-Control: .*no-transform/, 'HTML 에 스크립트를 끼워 넣지 못하게 한다');
 });
 test('쪽마다 언어가 맞고, 다른 언어로 보내거나 자동으로 옮기지 않는다', () => {
   for (const c of CELLS) {
