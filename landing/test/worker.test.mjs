@@ -7,7 +7,7 @@ import * as entry from '../worker/index.mjs';
 import { AFTER_MAIL_DAYS, BACKUP_DAYS, KEEP_DAYS, deleteAfter } from '../src/keep.mjs';
 import { DAILY_CAP, PAGES, adOf, emailOf, netOf, purge } from '../worker/signup.mjs';
 
-const sql = readFileSync(new URL('../migrations/0001_init.sql', import.meta.url), 'utf8');
+const sql = ['0001_init', '0002_requests'].map((n) => readFileSync(new URL(`../migrations/${n}.sql`, import.meta.url), 'utf8')).join('\n');
 const source = readFileSync(new URL('../worker/signup.mjs', import.meta.url), 'utf8');
 const PHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 390.0.0.0 [FBAN/FBIOS]';
 const far = `${new Date(Date.now() + 30 * 86400e3).toISOString().slice(0, 19)}Z`;
@@ -22,12 +22,17 @@ const post = (path, body, { headers = {}, cf, method = 'POST' } = {}) => {
   if (cf) Object.defineProperty(r, 'cf', { value: cf });
   return worker.fetch(r, env);
 };
+const get = async (path, { headers = {}, cf, method = 'GET' } = {}) => {
+  const r = new Request(`https://try.example.com/${path}`, { method, headers: { 'user-agent': PHONE, 'cf-connecting-ip': '192.0.2.1', ...headers } }), after = [];
+  if (cf) Object.defineProperty(r, 'cf', { value: cf });
+  const out = await worker.fetch(r, env, { waitUntil: (p) => after.push(p) }); await Promise.all(after); return out;
+};
 const query = (q) => db.prepare(q).all().map((r) => ({ ...r }));
 const rows = (t) => query(`SELECT * FROM ${t}`);
 const results = () => readFileSync(new URL('../results.sql', import.meta.url), 'utf8').split(';').slice(0, 5).map(query);
 const joined = { page: 'monoline', email: 'a@example.com', ad: 'ad1', agree: true };
 
-beforeEach(() => { db = new DatabaseSync(':memory:'); db.exec(sql); env = { DB: d1(db), TEST_END: far }; });
+beforeEach(() => { db = new DatabaseSync(':memory:'); db.exec(sql); env = { DB: d1(db), TEST_END: far, ASSETS: { fetch: async (r) => new Response(`file ${new URL(r.url).pathname}`) } }; });
 
 test('신청하면 정한 다섯 가지만 저장한다', async () => {
   assert.equal((await post('join', { ...joined, email: ' A@Example.com ', extra: 'x' })).status, 200);
@@ -50,6 +55,7 @@ test('잘못된 이메일은 받지 않는다', async () => {
 test('여섯 칸이 따로 저장되고 결과 SQL 이 칸별, 아이디어별로 나온다', async () => {
   assert.deepEqual(PAGES, ['monoline', 'habit-lock', 'ko/monoline', 'ko/habit-lock', 'ja/monoline', 'ja/habit-lock']);
   for (const [i, page] of PAGES.entries()) {
+    for (let n = 0; n < 20; n++) await get(`${page}?a=ad1`);
     for (let n = 0; n < 10; n++) await post('visit', { page, ad: 'ad1' });
     for (let n = 0; n <= i; n++) assert.equal((await post('join', { ...joined, page, email: `u${n}@example.com` })).status, 200);
     await post('answer', { page, email: 'u0@example.com', answer: page });
@@ -57,7 +63,9 @@ test('여섯 칸이 따로 저장되고 결과 SQL 이 칸별, 아이디어별�
   const [cells, ideas, ads, answers] = results();
   assert.deepEqual(cells.map((r) => [r.idea, r.market, r.visits, r.joins, r.answers, r.percent]), [['monoline', 'en', 10, 1, 1, 10], ['monoline', 'ko', 10, 3, 1, 30], ['monoline', 'ja', 10, 5, 1, 50], ['habit-lock', 'en', 10, 2, 1, 20], ['habit-lock', 'ko', 10, 4, 1, 40], ['habit-lock', 'ja', 10, 6, 1, 60]]);
   assert.deepEqual(ideas.map((r) => [r.idea, r.visits, r.joins, r.answers, r.percent]), [['monoline', 30, 9, 3, 30], ['habit-lock', 30, 12, 3, 40]]);
-  assert.equal(ads.length, 6); assert.deepEqual(answers.map((r) => r.answer).sort(), [...PAGES].sort()); assert.ok(!('email' in answers[0]));
+  for (const r of cells) assert.deepEqual([r.requests, r.bots, r.shown], [20, 0, 50]);
+  for (const r of ideas) assert.deepEqual([r.requests, r.shown], [60, 50]);
+  assert.equal(ads.length, 6); assert.deepEqual([ads[0].requests, ads[0].visits], [20, 10]); assert.deepEqual(answers.map((r) => r.answer).sort(), [...PAGES].sort()); assert.ok(!('email' in answers[0]));
   assert.throws(() => db.prepare("INSERT INTO signups VALUES ('fr/monoline','a@example.com','ad1','x',NULL)").run());
 });
 test('동의하지 않으면 저장하지 않는다', async () => {
@@ -112,6 +120,20 @@ test('봇과 미리보기 방문은 세지 않고, 앱 안 브라우저는 센�
   assert.equal(rows('visits').length, 0);
   await post('visit', { page: 'monoline' }); assert.equal(rows('visits')[0].count, 1);
 });
+test('쪽을 달라는 첫 요청을 광고별 하루 합계로 세고, 자동 요청은 따로 센다', async () => {
+  assert.equal(await (await get('ko/monoline?a=ad1&fbclid=secret')).text(), 'file /ko/monoline');
+  await get('ko/monoline?a=ad1'); await get('ko/monoline'); await get('ko/monoline?a=ad1', { cf: { asn: 32934 } }); await get('ko/monoline?a=ad1', { headers: { 'user-agent': 'facebookexternalhit/1.1' } });
+  await get('ko/monoline?a=ad1', { method: 'HEAD' });
+  assert.deepEqual(rows('requests').map((r) => [r.page, r.ad, r.count, r.bots]), [['ko/monoline', 'ad1', 2, 2], ['ko/monoline', 'none', 1, 0]]);
+  assert.deepEqual(Object.keys(rows('requests')[0]).sort(), ['ad', 'bots', 'count', 'day', 'page']); assert.ok(!/secret|192\.0/.test(JSON.stringify(rows('requests'))));
+});
+test('첫 요청을 세지 못하거나 시험이 끝나도 쪽은 그대로 뜨고, 세는 일을 기다리지 않는다', async () => {
+  env.TEST_END = '2020-01-01T14:59:59Z'; assert.equal((await get('monoline')).status, 200); assert.equal(rows('requests').length, 0);
+  env.TEST_END = far; env.VISIT_LIMIT = { limit: async () => ({ success: false }) }; assert.equal((await get('monoline')).status, 200); assert.equal(rows('requests').length, 0); delete env.VISIT_LIMIT;
+  env.DB = { prepare() { throw new Error('down'); } }; assert.equal((await get('monoline')).status, 200);
+  env.DB = { prepare: () => ({ bind: () => ({ run: () => new Promise(() => {}) }) }) };
+  assert.equal((await worker.fetch(new Request('https://try.example.com/monoline', { headers: { 'user-agent': PHONE } }), env, { waitUntil() {} })).status, 200);
+});
 test('끝나는 날이 없으면 받지 않고, 지나면 닫는다', async () => {
   env.TEST_END = ''; assert.equal((await post('join', joined)).status, 503);
   for (const typo of ['2027-02-28', '2027-02-28T23:59:59+09:00', 'soon']) { env.TEST_END = typo; assert.equal((await post('join', joined)).status, 503, typo); }
@@ -155,7 +177,7 @@ test('CUBOT 휴대폰은 봇이 아니고, IPv6 는 앞 네 마디로 센다', a
 test('방문이 세지지 않은 신청도 광고별 결과에 나온다', async () => {
   await post('join', { ...joined, page: 'ja/monoline', ad: 'ad2' });
   const [, ideas, ads] = results();
-  assert.equal(ideas[0].joins, 1); assert.deepEqual(ads, [{ page: 'ja/monoline', ad: 'ad2', visits: 0, joins: 1, percent: null }]);
+  assert.equal(ideas[0].joins, 1); assert.deepEqual(ads, [{ page: 'ja/monoline', ad: 'ad2', requests: 0, bots: 0, visits: 0, joins: 1, shown: null, percent: null }]);
 });
 test('시간대별 신청 수가 한국 시각으로 나온다', () => {
   const ins = db.prepare('INSERT INTO signups VALUES (?,?,?,?,NULL)');

@@ -1,4 +1,4 @@
-// 신청과 방문 합계. 이메일이 기록에 남지 않도록 이 파일에서는 console 을 쓰지 않는다.
+// 신청과 하루 합계(요청, 방문). 이메일이 기록에 남지 않도록 이 파일에서는 console 을 쓰지 않는다.
 import { ANSWER_MAX, CELLS } from '../src/cells.mjs';
 import { AFTER_MAIL_DAYS, KEEP_DAYS, deleteAfter } from '../src/keep.mjs';
 
@@ -63,10 +63,24 @@ export const netOf = (ip) => {
 // IP 는 1분짜리 횟수 제한의 열쇠로만 넘기고 저장하지 않는다. 한 칸이 붐벼도 다른 칸의 수가 줄지 않게 쪽마다 따로 센다.
 const allowed = async (limiter, req, what, page) => !limiter || (await limiter.limit({ key: `${what}:${page}:${netOf(req.headers.get('cf-connecting-ip') || 'local')}` })).success;
 
+const today = () => new Date().toISOString().slice(0, 10);
+
+/** 여섯 쪽의 HTML. 파일을 그대로 돌려주고, 세는 일은 응답을 늦추지 않도록 뒤에서 한다. 세지 못해도 쪽은 뜬다. */
+async function open(req, env, ctx, page, ad) {
+  if (req.method === 'GET') ctx.waitUntil(count(req, env, page, ad).catch(() => {}));
+  return env.ASSETS.fetch(req);
+}
+async function count(req, env, page, ad) {
+  if (shut(env, page) || !(await allowed(env.VISIT_LIMIT, req, 'open', page))) return;
+  const bot = Number(isBot(req));
+  await env.DB.prepare('INSERT INTO requests (day, page, ad, count, bots) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT (day, page, ad) DO UPDATE SET count = count + ?4, bots = bots + ?5')
+    .bind(today(), page, adOf(ad), 1 - bot, bot).run();
+}
+
 async function visit(req, env, b) {
   if (isBot(req) || shut(env, b.page) || !(await allowed(env.VISIT_LIMIT, req, 'visit', b.page))) return;
   await env.DB.prepare('INSERT INTO visits (day, page, ad, count) VALUES (?1, ?2, ?3, 1) ON CONFLICT (day, page, ad) DO UPDATE SET count = count + 1')
-    .bind(new Date().toISOString().slice(0, 10), b.page, adOf(b.ad)).run();
+    .bind(today(), b.page, adOf(b.ad)).run();
 }
 
 async function join(req, env, b) {
@@ -117,8 +131,9 @@ export async function purge(env, now = Date.now(), keep = KEEP_DAYS) {
   return gone;
 }
 
-export async function handle(req, env) {
-  const { pathname, origin } = new URL(req.url);
+export async function handle(req, env, ctx) {
+  const { pathname, origin, searchParams } = new URL(req.url);
+  if (PAGES.includes(pathname.slice(1))) return open(req, env, ctx, pathname.slice(1), searchParams.get('a'));
   const run = { '/api/visit': visit, '/api/join': join, '/api/answer': answer }[pathname];
   if (!run) return reply(404, { error: 'not-found' });
   if (req.method !== 'POST') return reply(405, { error: 'method' });

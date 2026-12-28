@@ -2,6 +2,6 @@
 import { handle, purge } from './signup.mjs';
 
 export default {
-  fetch: (req, env) => handle(req, env),
+  fetch: (req, env, ctx) => handle(req, env, ctx),
   scheduled: (_event, env) => purge(env),
 };
