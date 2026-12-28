@@ -36,8 +36,9 @@ h1{font-size:clamp(23px,7.2vw,41px);line-height:1.1;margin-top:14px}
 .sub{color:var(--soft);margin-top:12px;max-width:19em;text-wrap:balance}
 .scene{position:relative;width:calc(100% + 48px);max-width:500px;margin:6px -24px 0}
 .scene canvas{display:block;width:100%;aspect-ratio:360/300;-webkit-mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(transparent,#000 4%,#000 97%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
-.scene button{position:absolute;right:12px;bottom:-8px;min-width:44px;min-height:44px;padding:0 12px;border:0;background:none;color:var(--soft);font-size:13px;cursor:pointer}
-.scene p{position:absolute;left:24px;bottom:-8px;color:var(--soft);font-size:13px;line-height:44px}
+.scene :is(button,p){position:absolute;bottom:-8px;color:var(--soft);font-size:13px}
+.scene button{right:12px;min-width:44px;min-height:44px;padding:0 12px;border:0;background:none;cursor:pointer}
+.scene p{left:24px;line-height:44px}
 
 .join{width:100%;max-width:400px;margin:8px auto 0;text-align:center}
 .btn{display:block;width:100%;min-height:56px;padding:14px 22px;border:0;border-radius:28px;background:var(--btn);color:var(--btn-ink);font-size:18px;font-weight:600;cursor:pointer;-webkit-appearance:none}

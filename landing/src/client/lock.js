@@ -32,6 +32,7 @@ function app(c, color, icon, x, y, open, size = 1) {
   c.restore();
 }
 
+const URGENT_Y = 265; // '바로 풀기' 의 가운데 높이. 누르는 고리도 여기에 그린다
 /** sun 0~1 은 뒤에서 차오르는 아침 빛, done 은 습관 세 개의 체크, open 은 앱의 잠금이 풀린 정도 */
 function draw(c, { day, sun, done, open, week = 0, all = 1 }) {
   const R = 175, g = c.createRadialGradient(180, 236 - 70 * sun, 10, 180, 236 - 70 * sun, R);
@@ -52,7 +53,7 @@ function draw(c, { day, sun, done, open, week = 0, all = 1 }) {
     app(c, color, icon, 84 + i * 64, 228, open * 1.6 - i * 0.2);
   });
   const a = 1 - ease(open * 2); // 급할 때 푸는 길은 잠겨 있는 동안 늘 보인다
-  if (a > 0) { c.globalAlpha = all * a; c.fillStyle = 'rgba(255,254,251,.75)'; box(c, 116, 264, 128, 28, 14); c.fill(); c.fillStyle = '#4b4e54'; c.font = `600 13px ${type.sans}`; c.textAlign = 'center'; c.fillText(words.open, 180, 278.5); }
+  if (a > 0) { c.globalAlpha = all * a; c.fillStyle = 'rgba(255,254,251,.75)'; box(c, 116, URGENT_Y - 12, 128, 24, 12); c.fill(); c.fillStyle = '#4b4e54'; c.font = `600 13px ${type.sans}`; c.textAlign = 'center'; c.fillText(words.open, 180, URGENT_Y + 0.5); }
   c.restore();
 }
 const CHECK = [1.7, 3.5, 5.3], NEXT = 10.2, HURRY = 12;
@@ -67,7 +68,7 @@ export default {
     } else {
       const open = Math.max(0, (t - HURRY) / 1.1);
       draw(c, { day: words.next, done: [0, 0, 0], week: 1, sun: 1 - ease((t - NEXT) / 0.8) + 0.5 * ease(open), open, all: ease((t - NEXT) / 0.6) });
-      ring(c, 180, 278, (t - HURRY + 0.12) / 0.7);
+      ring(c, 180, URGENT_Y, (t - HURRY + 0.12) / 0.7);
     }
   },
 };

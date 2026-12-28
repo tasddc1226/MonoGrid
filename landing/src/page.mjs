@@ -11,7 +11,7 @@ const phrases = (s) => joinUp(s).replace(/(?<=[ぁ-ん、。）」・])(?<!お|�
 // 한국어는 "세 개"가 두 줄로 나뉘지 않게 붙인다.
 export const soft = (s, lang) => (lang === 'ko' ? s.replace(/([한두세네]) (?=[개번잔])/g, '$1\u00a0') : lang === 'en' ? s : phrases(s).replaceAll('\u2060', ''));
 /** 설명, 답, 동의, 처리방침처럼 긴 글. 일본어는 폭을 채워 흐르게 하고 가타카나 낱말, 숫자와 단위, 문장 끝만 묶는다(.w). */
-export const long = (s, lang) => (lang !== 'ja' ? soft(s, lang) : s.replace(/[ァ-ヶー]{2,8}|\d+(?:か月|日|歳|通|分|つ|文字)|[ぁ-ん]{1,3}。/g, '<span class="w">$&</span>'));
+export const long = (s, lang) => (lang !== 'ja' ? soft(s, lang) : s.replace(/[ァ-ヶー]{2,12}|\d+(?:か月|日|歳|通|分|つ|文字)|[ぁ-ん]{1,3}。/g, '<span class="w">$&</span>'));
 const FONT = { en: 'newsreader', ko: 'head-ko', ja: 'head-ja' };
 
 export const shell = ({ lang, theme, title, desc, body, scripts = '' }) => `<!doctype html>
@@ -61,7 +61,7 @@ const join = (id, t, body, C, lang) => `<div class="join" data-join>
 
 function landing({ lang, idea, page }) {
   const p = PAGES[idea], C = COMMON, plain = (words) => say(words, lang), a = (words) => esc(plain(words));
-  const body = (words) => long(esc(words[LANGS.indexOf(lang)]), lang);
+  const body = (words) => long(a(words), lang);
   const t = (words) => soft(words[LANGS.indexOf(lang)].split('\n').map(esc).join('<br>'), lang);
   const text = { pause: C.pause, play: C.play, again: C.again, email: C.errEmail, agree: C.errAgree, slow: C.errSlow, ended: C.errEnded, closed: C.errEnded, other: C.errOther };
   const all = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, plain(v)]));

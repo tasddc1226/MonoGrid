@@ -1,5 +1,6 @@
 -- 결과 보기. 하나씩 돌린다: npx wrangler d1 execute DB --remote --command "<아래 한 문장>"
 -- requests: 화면이 뜨기 전에 서버가 받은 요청(새로 고침 포함), bots: 그중 자동으로 보여 뺀 것, visits: 화면이 실제로 보인 수, joins: 신청.
+-- 브라우저가 쪽을 미리 불러온 요청은 bots 에 들어간다. 그 뒤 사람이 열면 visits 만 늘 수 있어 shown 이 100 을 넘기도 한다.
 -- shown = visits / requests. 새로 고침이 요청에만 들어가 100보다 조금 낮은 것이 보통이다. percent = joins / visits.
 
 -- 1. 여섯 칸: 아이디어 × 언어

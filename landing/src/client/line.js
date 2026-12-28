@@ -25,7 +25,7 @@ const far = [0]; for (let i = 1; i < path.length; i++) far.push(far[i - 1] + Mat
 const total = far.at(-1);
 
 // 사진이 있는 곳에 닿을 때마다 느려진다
-const keys = [[0.2, 0], ...arrive.map((i, n) => [[0.8, 3.7, 6.4, 9][n], far[i] / total])];
+const keys = arrive.map((i, n) => [[0.8, 3.7, 6.4, 9][n], far[i] / total]);
 const ease = (x) => { const v = Math.min(1, Math.max(0, x)); return v * v * (3 - 2 * v); };
 const progress = (t) => { if (t <= keys[0][0]) return 0; for (let i = 1; i < keys.length; i++) if (t < keys[i][0]) { const [a, b] = [keys[i - 1], keys[i]]; const u = (t - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * (ease(u) * 0.75 + u * 0.25); } return 1; };
 
@@ -77,12 +77,12 @@ export default {
     glow(c, HOME[0], HOME[1], 102, 0.05 + 0.05 * p, '120,140,200');
     // 닿으면 크게 떠올랐다가 빛 곁의 작은 사진으로 남는다. 선은 그 위로 지나간다.
     stops.forEach((box, n) => {
-      const k = keys[n + 1][0], on = ease((t - k + 0.35) / 0.7), rest = ease((t - k - 0.7) / 0.9);
+      const k = keys[n][0], on = ease((t - k + 0.35) / 0.7), rest = ease((t - k - 0.7) / 0.9);
       if (n === pick && open > 0) return;
       photo(c, n, [box[0], box[1], box[2] * (1.5 - 0.5 * rest), box[3]], on * (0.94 - 0.06 * rest) * (1 - 0.7 * open), 1 - ease((t - k + 0.1) / 0.8), rest);
     });
     const pen = drawLine(c, p, dim);
-    arrive.forEach((i, n) => { const on = ease((p * total - far[i] + 6) / 12); if (on > 0) drawLight(c, n, on * (n === pick ? 1 : dim), 1 + 0.5 * bell(t, keys[n + 1][0] - 0.3, keys[n + 1][0], keys[n + 1][0] + 0.4, keys[n + 1][0] + 1.3)); });
+    arrive.forEach((i, n) => { const on = ease((p * total - Math.min(far[i], total - 6) + 6) / 12); if (on > 0) drawLight(c, n, on * (n === pick ? 1 : dim), 1 + 0.5 * bell(t, keys[n][0] - 0.3, keys[n][0], keys[n][0] + 0.4, keys[n][0] + 1.3)); });
     if (p > 0 && p < 1) { c.save(); c.globalCompositeOperation = 'lighter'; glow(c, pen[0], pen[1], 26, 0.85); glow(c, pen[0], pen[1], 7, 1, '255,240,214'); c.restore(); }
     const tap = (t - TAP + 0.35) / 0.8; if (tap > 0 && tap < 1) { c.strokeStyle = `rgba(255,236,204,${0.75 * (1 - tap)})`; c.lineWidth = 1.5; c.beginPath(); c.arc(...at[pick], 7 + 20 * tap, 0, 7); c.stroke(); }
     if (open > 0) {
