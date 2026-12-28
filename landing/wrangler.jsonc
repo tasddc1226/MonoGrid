@@ -17,8 +17,7 @@
   "observability": { "enabled": false, "logs": { "enabled": false, "invocation_logs": false } },
   "d1_databases": [
     // 처리방침에 미국에 보관한다고 적었으므로 만들 때 --jurisdiction=us 를 붙인다. 나중에 바꿀 수 없다.
-    // database_id 는 자리만 채운 값이다. 배포할 때 만든 값으로 바꾼다.
-    { "binding": "DB", "database_name": "monolabs-landing-test", "database_id": "00000000-0000-0000-0000-000000000000" }
+    { "binding": "DB", "database_name": "monolabs-landing-test", "database_id": "ceaff8d4-c416-43ea-9b57-e3d4e892d3fb" }
   ],
   "ratelimits": [
     { "name": "JOIN_LIMIT", "namespace_id": "7101", "simple": { "limit": 10, "period": 60 } },
