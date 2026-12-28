@@ -85,6 +85,7 @@ test('홈페이지에서 이 쪽들로 잇지 않고, 처리방침이 따로 있
 test('배포 설정: 끝나는 순간이 바른 형식이고, 기록을 남기지 않는다', () => {
   const s = readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8'), end = /"TEST_END": "([^"]*)"/.exec(s)[1];
   assert.match(end, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/); assert.ok(!Number.isNaN(Date.parse(end)));
+  for (const x of /"NOTIFIED": "([^"]*)"/.exec(s)[1].split(',').filter((v) => v.trim())) { const [page, day] = x.split(':').map((v) => v.trim()); assert.ok(CELLS.some((c) => c.page === page), x); assert.match(day, /^\d{4}-\d\d-\d\d$/, x); }
   assert.match(s, /"observability": \{ "enabled": false/); assert.match(s, /"workers_dev": false/); assert.match(s, /"preview_urls": false/);
 });
 test('처리방침에 초안 표시가 없고 시행일이 있다', () => {

@@ -1,6 +1,7 @@
 // node landing/build.mjs : src + static → public (배포할 폴더)
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { LANGS, under } from './src/cells.mjs';
 import { landings } from './src/page.mjs';
 import { lostPages, privacyPages } from './src/privacy.mjs';
 
@@ -9,9 +10,9 @@ rmSync(at('public'), { recursive: true, force: true });
 mkdirSync(at('public/assets'), { recursive: true });
 cpSync(at('static'), at('public'), { recursive: true });
 cpSync(at('src/client'), at('public/assets'), { recursive: true });
-writeFileSync(at('public/assets/style.css'), readFileSync(at('src/style.css')));
+cpSync(at('src/style.css'), at('public/assets/style.css'));
 const html = { ...landings, ...privacyPages, ...lostPages };
-for (const lang of ['ko', 'ja']) mkdirSync(at(`public/${lang}`));
+for (const lang of LANGS) mkdirSync(at(`public/${under(lang)}`), { recursive: true });
 for (const [n, s] of Object.entries(html)) writeFileSync(at(`public/${n}`), s);
 writeFileSync(at('public/_headers'), `/*
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'

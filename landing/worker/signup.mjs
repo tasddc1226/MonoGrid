@@ -1,16 +1,15 @@
 // 신청과 방문 합계. 이메일이 기록에 남지 않도록 이 파일에서는 console 을 쓰지 않는다.
-import { CELLS } from '../src/cells.mjs';
+import { ANSWER_MAX, CELLS } from '../src/cells.mjs';
 import { AFTER_MAIL_DAYS, KEEP_DAYS, deleteAfter } from '../src/keep.mjs';
 
 export const PAGES = CELLS.map((c) => c.page);
-export const ADS = ['ad1', 'ad2'];
-export const ANSWER_MAX = 200;
+const ADS = ['ad1', 'ad2'];
 export const DAILY_CAP = 300;
 const BODY_MAX = 2048;
 const DAY = 86_400_000;
 
-// 앱 안 브라우저(FBAN, Instagram 등)는 진짜 방문이므로 거르지 않는다.
-const BOT = /bot\b|bot[/;_-]|crawl|spider|slurp|preview|facebookexternalhit|facebookcatalog|meta-external|headless|lighthouse|pagespeed|curl\/|wget|python|okhttp|go-http|node|axios|java\/|phantom|scrapy|monitor|uptime/i;
+// 앱 안 브라우저(FBAN, Instagram 등)는 진짜 방문이므로 거르지 않는다. CUBOT 은 봇이 아니라 휴대폰 이름이다.
+const BOT = /(?<!cu)bot(?:\b|_)|crawl|spider|slurp|preview|facebookexternalhit|facebookcatalog|meta-external|headless|lighthouse|pagespeed|curl\/|wget|python|okhttp|go-http|node|axios|java\/|phantom|scrapy|monitor|uptime/i;
 const META_ASN = 32934;
 
 const reply = (status, body) => new Response(JSON.stringify(body), {
@@ -28,11 +27,20 @@ export function emailOf(v) {
 }
 
 // 출시 메일을 보낸 쪽과 보낸 날("ko/monoline:2027-05-01, …"). 적히면 신청을 닫고, 한 달 뒤 그 쪽의 신청을 지운다.
-const notified = (env) => new Map((env.NOTIFIED || '').split(',').map((s) => s.trim().split(':')).filter(([p]) => PAGES.includes(p)).map(([p, day]) => [p, Date.parse(`${day}T00:00:00Z`)]));
+// 날짜가 틀려도 닫기는 한다. 지울 날을 모르는 것은 purge 가 오류로 알린다.
+const notified = (env) => new Map((env.NOTIFIED || '').split(',').filter((s) => s.trim()).map((s) => {
+  const [page, day = ''] = s.split(':').map((x) => x.trim());
+  return [page, /^\d{4}-\d{2}-\d{2}$/.test(day) ? Date.parse(`${day}T00:00:00Z`) : NaN];
+}));
 // 끝나는 순간(UTC). 형식이 틀리면 NaN 이고, 그러면 신청을 받지 않는다.
 const endOf = (env) => (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(env.TEST_END || '') ? Date.parse(env.TEST_END) : NaN);
+/** 지금 신청을 받는 쪽인지. 받지 않으면 이유를 돌려준다. 방문도 받는 동안에만 센다. */
+const shut = (env, page) => {
+  const end = endOf(env);
+  return Number.isNaN(end) ? 'closed' : Date.now() > end || notified(env).has(page) ? 'ended' : null;
+};
 
-export const isBot = (req) => {
+const isBot = (req) => {
   const ua = req.headers.get('user-agent') || '';
   const purpose = `${req.headers.get('sec-purpose') || ''} ${req.headers.get('purpose') || ''}`;
   return !ua || BOT.test(ua) || /prefetch|prerender|preview/i.test(purpose) || req.cf?.asn === META_ASN;
@@ -46,19 +54,24 @@ async function bodyOf(req) {
   try { const v = JSON.parse(text); return v && typeof v === 'object' && !Array.isArray(v) ? v : null; } catch { return null; }
 }
 
+// IPv6 는 한 사람이 뒤쪽 절반을 마음대로 바꿀 수 있어 앞의 네 마디(/64)만 본다.
+export const netOf = (ip) => {
+  if (!ip.includes(':')) return ip;
+  const [head, tail] = ip.split('::').map((s) => (s ? s.split(':') : []));
+  return (tail ? [...head, ...Array(Math.max(0, 8 - head.length - tail.length)).fill('0'), ...tail] : head).slice(0, 4).join(':');
+};
 // IP 는 1분짜리 횟수 제한의 열쇠로만 넘기고 저장하지 않는다. 한 칸이 붐벼도 다른 칸의 수가 줄지 않게 쪽마다 따로 센다.
-const allowed = async (limiter, req, what, page) => !limiter || (await limiter.limit({ key: `${what}:${page}:${req.headers.get('cf-connecting-ip') || 'local'}` })).success;
+const allowed = async (limiter, req, what, page) => !limiter || (await limiter.limit({ key: `${what}:${page}:${netOf(req.headers.get('cf-connecting-ip') || 'local')}` })).success;
 
 async function visit(req, env, b) {
-  if (isBot(req) || Date.now() > endOf(env) || !(await allowed(env.VISIT_LIMIT, req, 'visit', b.page))) return;
+  if (isBot(req) || shut(env, b.page) || !(await allowed(env.VISIT_LIMIT, req, 'visit', b.page))) return;
   await env.DB.prepare('INSERT INTO visits (day, page, ad, count) VALUES (?1, ?2, ?3, 1) ON CONFLICT (day, page, ad) DO UPDATE SET count = count + 1')
     .bind(new Date().toISOString().slice(0, 10), b.page, adOf(b.ad)).run();
 }
 
 async function join(req, env, b) {
-  const end = endOf(env);
-  if (Number.isNaN(end)) return reply(503, { error: 'closed' });
-  if (Date.now() > end || notified(env).has(b.page)) return reply(410, { error: 'ended' });
+  const why = shut(env, b.page);
+  if (why) return reply(why === 'closed' ? 503 : 410, { error: why });
   // 형식이 틀린 이메일은 저장하지 않으므로 횟수에 넣지 않는다
   const email = emailOf(b.email);
   if (!email) return reply(400, { error: 'email' });
@@ -66,17 +79,17 @@ async function join(req, env, b) {
   if (b.agree !== true) return reply(400, { error: 'agree' });
   if (!(await allowed(env.JOIN_LIMIT, req, 'join', b.page))) return reply(429, { error: 'slow' });
   // 숨은 칸을 채운 자동 신청에는 성공한 척 답하고 저장하지 않는다.
-  if (b.website || isBot(req)) return reply(200, { ok: true });
+  if (b.blank || isBot(req)) return reply(200, { ok: true });
   const now = new Date().toISOString();
   // 상한 확인과 저장을 한 문장으로 해서 동시에 와도 넘치지 않는다. 이미 있는 이메일은 그대로 둔다.
   const r = await env.DB.prepare(`INSERT INTO signups (page, email, ad, created_at)
     SELECT ?1, ?2, ?3, ?4 WHERE (SELECT count(*) FROM signups WHERE page = ?1 AND created_at >= ?5) < ?6
     ON CONFLICT (page, email) DO NOTHING`).bind(b.page, email, adOf(b.ad), `${now.slice(0, 19)}Z`, now.slice(0, 10), DAILY_CAP).run();
+  // 이미 신청했는지는 알려 주지 않는다. 상한에 닿은 날에는 이미 있는 이메일에도 똑같이 답한다.
   if (!r.meta.changes) {
-    const had = await env.DB.prepare('SELECT 1 AS x FROM signups WHERE page = ?1 AND email = ?2').bind(b.page, email).first();
-    if (!had) return reply(429, { error: 'slow' });
+    const { n } = await env.DB.prepare('SELECT count(*) AS n FROM signups WHERE page = ?1 AND created_at >= ?2').bind(b.page, now.slice(0, 10)).first();
+    if (n >= DAILY_CAP) return reply(429, { error: 'slow' });
   }
-  // 이미 신청했는지는 알려 주지 않는다.
   return reply(200, { ok: true });
 }
 
@@ -92,8 +105,13 @@ async function answer(req, env, b) {
 
 /** 하루 한 번. 출시를 알린 쪽은 한 달 뒤, 나머지는 보관 기간이 다 되면 지운다. 지운 쪽을 돌려준다. */
 export async function purge(env, now = Date.now(), keep = KEEP_DAYS) {
-  const gone = now > endOf(env) + deleteAfter(keep) * DAY ? PAGES : [...notified(env)].filter(([, sent]) => now > sent + (AFTER_MAIL_DAYS + 1) * DAY).map(([p]) => p);
+  const end = endOf(env), sent = [...notified(env)], wait = deleteAfter(keep) * DAY;
+  // 끝나는 날을 모르면 신청한 날부터 센다. 신청은 끝나기 전에만 받으므로 약속보다 늦어지지 않는다.
+  if (Number.isNaN(end)) await env.DB.prepare('DELETE FROM signups WHERE created_at < ?1').bind(new Date(now - wait).toISOString()).run();
+  const gone = now > end + wait ? PAGES : sent.filter(([p, day]) => PAGES.includes(p) && now > day + (AFTER_MAIL_DAYS + 1) * DAY).map(([p]) => p);
   for (const page of gone) await env.DB.prepare('DELETE FROM signups WHERE page = ?1').bind(page).run();
+  // 지울 것을 지운 뒤에 알린다. 예약 실행 목록에 실패로 남는다.
+  if (sent.some(([p, day]) => !PAGES.includes(p) || Number.isNaN(day))) throw new Error('NOTIFIED 는 "쪽:YYYY-MM-DD" 로 적는다');
   return gone;
 }
 

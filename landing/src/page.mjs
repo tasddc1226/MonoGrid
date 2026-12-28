@@ -1,11 +1,11 @@
-import { CELLS, LANGS, under } from './cells.mjs';
+import { ANSWER_MAX, CELLS, LANGS, under } from './cells.mjs';
 import { COMMON, PAGES, SCENE, STUDIO } from './content.mjs';
 
-export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 /** 여러 언어 문구에서 한 언어를 꺼낸다. 줄바꿈 표시는 지운다. */
 export const say = (words, lang) => words[LANGS.indexOf(lang)].replace(/\n/g, lang === 'ja' ? '' : ' ');
 // 일본어는 띄어쓰기가 없어 낱말 가운데서 줄이 바뀐다. 조사 뒤처럼 말이 끊기는 곳에만 바꿀 자리(<wbr>)를 둔다.
-const GLUE = /受け取|受け付|お知らせ|申し込|立ち寄|もう一度|取り扱|割り当|混み合|動き出|書いてお送|知り得|繰り返|習慣ロック|IPアドレス|ブラウザ名/g;
+const GLUE = /受け取|受け付|お知らせ|申し込|立ち寄|もう一度|取り扱|混み合|動き出|書いてお送|繰り返|習慣ロック|IPアドレス|ブラウザ名/g;
 const joinUp = (s) => s.replace(GLUE, (m) => [...m].join('\u2060'));
 const phrases = (s) => joinUp(s).replace(/(?<=[ぁ-ん、。）」・])(?<!お|ご|この|その|受け)(?!か?月)(?=[一-龠ァ-ヶA-Za-z0-9「（])|(?<=[、。])(?=[ぁ-ん])/g, '<wbr>'); // 사파리는 keep-all에서 、。 뒤도 끊지 않아 직접 넣는다
 // 긴 글은 일본어 본문의 보통 방식대로 글자 사이에서 흐르게 하고, 가타카나 낱말과 숫자+단위만 붙여 둔다(U+2060).
@@ -40,7 +40,7 @@ const join = (id, t, C, lang) => `<div class="join" data-join>
   <form id="${id}-form" data-form novalidate hidden>
     <label for="${id}-email">${t(C.emailLabel)}</label>
     <input id="${id}-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="name@example.com" required aria-describedby="${id}-err">
-    <div class="web" aria-hidden="true"><label for="${id}-web">${t(C.trap)}</label><input id="${id}-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+    <div class="web" aria-hidden="true"><label for="${id}-web">${t(C.trap)}</label><input id="${id}-web" name="blank" type="text" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore></div>
     <label class="agree"><input name="agree" type="checkbox" required aria-describedby="${id}-consent"><span>${t(C.agree)}</span></label>
     <p class="small" id="${id}-consent">${t(C.consent)} <a href="/${under(lang)}privacy" target="_blank" rel="noopener">${t(C.privacy)}</a></p>
     <p class="err" id="${id}-err" role="alert"></p>
@@ -49,8 +49,8 @@ const join = (id, t, C, lang) => `<div class="join" data-join>
   <form data-answer novalidate hidden>
     <p class="ask" tabindex="-1" data-joined>${t(C.joined)}</p>
     <label for="${id}-q">${t(C.question)}</label>
-    <textarea id="${id}-q" name="answer" rows="3" aria-describedby="${id}-hint ${id}-qerr"></textarea>
-    <p class="count"><span id="${id}-hint">${t(C.hint)}</span><span data-count>0/200</span></p>
+    <textarea id="${id}-q" name="answer" rows="3" data-max="${ANSWER_MAX}" aria-describedby="${id}-hint ${id}-qerr"></textarea>
+    <p class="count"><span id="${id}-hint">${t(C.hint)}</span><span data-count>0/${ANSWER_MAX}</span></p>
     <p class="err" id="${id}-qerr" role="alert"></p>
     <div class="row"><button class="btn" type="submit">${t(C.send)}</button><button class="quiet" type="button" data-skip>${t(C.skip)}</button></div>
   </form>
@@ -61,7 +61,7 @@ const join = (id, t, C, lang) => `<div class="join" data-join>
 function landing({ lang, idea, page }) {
   const p = PAGES[idea], C = COMMON, plain = (words) => say(words, lang), a = (words) => esc(plain(words));
   const t = (words) => soft(words[LANGS.indexOf(lang)].split('\n').map(esc).join('<br>'), lang);
-  const text = { pause: C.pause, play: C.play, again: C.again, email: C.errEmail, agree: C.errAgree, slow: C.errSlow, ended: C.errEnded, other: C.errOther };
+  const text = { pause: C.pause, play: C.play, again: C.again, email: C.errEmail, agree: C.errAgree, slow: C.errSlow, ended: C.errEnded, closed: C.errEnded, other: C.errOther };
   const all = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, plain(v)]));
   return shell({
   lang, theme: p.theme, title: `${plain(p.name)} | ${plain(STUDIO)}`, desc: plain(p.sub),

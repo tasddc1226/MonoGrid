@@ -2,6 +2,8 @@
   // 수요 시험용 랜딩. 홈페이지(site/)와 다른 Worker 다.
   "name": "monolabs-landing-test",
   "main": "worker/index.mjs",
+  // 배포할 때마다 새로 빌드해 문구와 보관 기간이 어긋난 채 올라가지 않게 한다.
+  "build": { "command": "node build.mjs" },
   "compatibility_date": "2026-12-16",
   "routes": [{ "pattern": "try.monolabs.kr", "custom_domain": true }],
   "workers_dev": false,

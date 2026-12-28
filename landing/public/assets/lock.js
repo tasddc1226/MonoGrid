@@ -1,6 +1,6 @@
 // 습관 잠금 장면. 앱 아이콘은 직접 그린 일반 모양이고 실제 서비스와 관계없다.
-export const type = { sans: '-apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif' };
-const words = { day: 'Tuesday', next: 'Wednesday', read: 'Read', walk: 'Walk', water: 'Water', open: 'Open anyway', serif: 'serif' }; // 쪽의 언어에 맞춰 page.js 가 넣는다
+const type = { sans: '-apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif' };
+const words = {}; // 쪽의 언어에 맞춰 page.js 가 넣는다
 const HABITS = [['read', '#6bcb77', 'book'], ['walk', '#4d96ff', 'walk'], ['water', '#ffa94d', 'drop']];
 const APPS = [['#8f86d9', 'talk'], ['#57aeb5', 'play'], ['#e08a72', 'note'], ['#d9a93f', 'bag']];
 const ease = (x) => { const v = Math.min(1, Math.max(0, x)); return v * v * (3 - 2 * v); };
@@ -21,7 +21,7 @@ const mark = (c, name, x, y, color, s = 1, a = 1) => { c.save(); c.globalAlpha *
 const ring = (c, x, y, u) => { if (u > 0 && u < 1) { c.strokeStyle = `rgba(27,30,34,${0.4 * (1 - u)})`; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, 9 + 18 * u, 0, 7); c.stroke(); } };
 
 /** sun 0~1 은 뒤에서 차오르는 아침 빛, done 은 습관 세 개의 체크, open 은 앱이 열린 정도 */
-export function draw(c, { day, sun, done, open, week = 0, all = 1 }) {
+function draw(c, { day, sun, done, open, week = 0, all = 1 }) {
   const R = 175, g = c.createRadialGradient(180, 236 - 70 * sun, 10, 180, 236 - 70 * sun, R);
   g.addColorStop(0, `rgba(255,186,110,${0.16 + 0.5 * sun})`); g.addColorStop(0.45, `rgba(255,206,160,${0.1 + 0.28 * sun})`); g.addColorStop(1, 'rgba(255,220,190,0)');
   c.fillStyle = g; c.fillRect(0, 0, 360, 300);

@@ -3,24 +3,20 @@
 -- 1. 여섯 칸: 아이디어 × 언어
 WITH cells(page, idea, market) AS (VALUES
   ('monoline', 'monoline', 'en'), ('ko/monoline', 'monoline', 'ko'), ('ja/monoline', 'monoline', 'ja'),
-  ('habit-lock', 'habit-lock', 'en'), ('ko/habit-lock', 'habit-lock', 'ko'), ('ja/habit-lock', 'habit-lock', 'ja'))
-SELECT idea, market,
-  (SELECT COALESCE(SUM(count), 0) FROM visits v WHERE v.page = c.page) AS visits,
-  (SELECT COUNT(*) FROM signups s WHERE s.page = c.page) AS joins,
-  (SELECT COUNT(answer) FROM signups s WHERE s.page = c.page) AS answers,
-  ROUND(100.0 * (SELECT COUNT(*) FROM signups s WHERE s.page = c.page) / (SELECT SUM(count) FROM visits v WHERE v.page = c.page), 1) AS percent
-FROM cells c;
+  ('habit-lock', 'habit-lock', 'en'), ('ko/habit-lock', 'habit-lock', 'ko'), ('ja/habit-lock', 'habit-lock', 'ja')),
+  a AS (SELECT page, count AS visits, 0 AS joins, 0 AS answers FROM visits UNION ALL SELECT page, 0, 1, answer IS NOT NULL FROM signups)
+SELECT idea, market, COALESCE(SUM(visits), 0) AS visits, COALESCE(SUM(joins), 0) AS joins, COALESCE(SUM(answers), 0) AS answers, ROUND(100.0 * SUM(joins) / NULLIF(SUM(visits), 0), 1) AS percent
+FROM cells LEFT JOIN a USING (page) GROUP BY page ORDER BY idea DESC, instr('en ko ja', market);
 
 -- 2. 아이디어별 합계(세 언어를 더함). 언어마다 방문 수가 다르면 비율이 치우치므로 1번을 먼저 본다.
-WITH v AS (SELECT CASE WHEN page LIKE '%monoline' THEN 'monoline' ELSE 'habit-lock' END AS idea, SUM(count) AS visits FROM visits GROUP BY 1),
-  s AS (SELECT CASE WHEN page LIKE '%monoline' THEN 'monoline' ELSE 'habit-lock' END AS idea, COUNT(*) AS joins, COUNT(answer) AS answers FROM signups GROUP BY 1)
-SELECT v.idea, v.visits, COALESCE(s.joins, 0) AS joins, COALESCE(s.answers, 0) AS answers, ROUND(100.0 * COALESCE(s.joins, 0) / v.visits, 1) AS percent
-FROM v LEFT JOIN s USING (idea) ORDER BY v.idea DESC;
+WITH a AS (SELECT page, count AS visits, 0 AS joins, 0 AS answers FROM visits UNION ALL SELECT page, 0, 1, answer IS NOT NULL FROM signups)
+SELECT CASE WHEN page LIKE '%monoline' THEN 'monoline' ELSE 'habit-lock' END AS idea, SUM(visits) AS visits, SUM(joins) AS joins, SUM(answers) AS answers, ROUND(100.0 * SUM(joins) / NULLIF(SUM(visits), 0), 1) AS percent
+FROM a GROUP BY 1 ORDER BY 1 DESC;
 
--- 3. 칸과 광고별
-SELECT v.page, v.ad, v.visits, COALESCE(s.joins, 0) AS joins, ROUND(100.0 * COALESCE(s.joins, 0) / v.visits, 1) AS percent
-FROM (SELECT page, ad, SUM(count) AS visits FROM visits GROUP BY page, ad) v
-LEFT JOIN (SELECT page, ad, COUNT(*) AS joins FROM signups GROUP BY page, ad) s USING (page, ad) ORDER BY v.page, v.ad;
+-- 3. 칸과 광고별. 방문이 세지지 않은 신청도 빠지지 않게 두 표를 이어 붙여 더한다.
+WITH a AS (SELECT page, ad, count AS visits, 0 AS joins FROM visits UNION ALL SELECT page, ad, 0, 1 FROM signups)
+SELECT page, ad, SUM(visits) AS visits, SUM(joins) AS joins, ROUND(100.0 * SUM(joins) / NULLIF(SUM(visits), 0), 1) AS percent
+FROM a GROUP BY page, ad ORDER BY page, ad;
 
 -- 4. 답 읽기(이메일 없이)
 SELECT page, answer FROM signups WHERE answer IS NOT NULL ORDER BY page, created_at;

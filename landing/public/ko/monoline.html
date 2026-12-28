@@ -17,7 +17,7 @@
 <body class="night">
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 <header class="wrap top"><span>모노라인</span><span>모노랩스 스튜디오</span></header>
-<main id="main" class="wrap" data-page="ko/monoline" data-scene="line" data-text="{&quot;pause&quot;:&quot;멈추기&quot;,&quot;play&quot;:&quot;이어 보기&quot;,&quot;again&quot;:&quot;다시 보기&quot;,&quot;email&quot;:&quot;이메일 주소를 다시 확인해 주세요.&quot;,&quot;agree&quot;:&quot;동의하시면 칸에 체크해 주세요.&quot;,&quot;slow&quot;:&quot;지금은 신청이 몰려 있습니다. 잠시 뒤 다시 해 주세요.&quot;,&quot;ended&quot;:&quot;이번 조사는 끝났습니다. 들러 주셔서 고맙습니다.&quot;,&quot;other&quot;:&quot;전송되지 않았습니다. 다시 한번 해 주세요.&quot;,&quot;scene&quot;:{&quot;month&quot;:&quot;6월&quot;,&quot;day&quot;:&quot;화요일&quot;,&quot;next&quot;:&quot;수요일&quot;,&quot;read&quot;:&quot;책 읽기&quot;,&quot;walk&quot;:&quot;산책&quot;,&quot;water&quot;:&quot;물 마시기&quot;,&quot;open&quot;:&quot;바로 열기&quot;}}">
+<main id="main" class="wrap" data-page="ko/monoline" data-scene="line" data-text="{&quot;pause&quot;:&quot;멈추기&quot;,&quot;play&quot;:&quot;이어 보기&quot;,&quot;again&quot;:&quot;다시 보기&quot;,&quot;email&quot;:&quot;이메일 주소를 다시 확인해 주세요.&quot;,&quot;agree&quot;:&quot;동의하시면 칸에 체크해 주세요.&quot;,&quot;slow&quot;:&quot;지금은 신청이 몰려 있습니다. 잠시 뒤 다시 해 주세요.&quot;,&quot;ended&quot;:&quot;이번 조사는 끝났습니다. 들러 주셔서 고맙습니다.&quot;,&quot;closed&quot;:&quot;이번 조사는 끝났습니다. 들러 주셔서 고맙습니다.&quot;,&quot;other&quot;:&quot;전송되지 않았습니다. 다시 한번 해 주세요.&quot;,&quot;scene&quot;:{&quot;month&quot;:&quot;6월&quot;,&quot;day&quot;:&quot;화요일&quot;,&quot;next&quot;:&quot;수요일&quot;,&quot;read&quot;:&quot;책 읽기&quot;,&quot;walk&quot;:&quot;산책&quot;,&quot;water&quot;:&quot;물 마시기&quot;,&quot;open&quot;:&quot;바로 열기&quot;}}">
 <section class="hero">
 <h1>한 해의 사진을,<br>선 하나로.</h1>
 <p class="sub">올해 사진을 찍은 곳들이 빛나는 선 하나로 이어집니다.</p>
@@ -28,7 +28,7 @@
   <form id="top-form" data-form novalidate hidden>
     <label for="top-email">이메일</label>
     <input id="top-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="name@example.com" required aria-describedby="top-err">
-    <div class="web" aria-hidden="true"><label for="top-web">이 칸은 비워 두세요</label><input id="top-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+    <div class="web" aria-hidden="true"><label for="top-web">이 칸은 비워 두세요</label><input id="top-web" name="blank" type="text" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore></div>
     <label class="agree"><input name="agree" type="checkbox" required aria-describedby="top-consent"><span>모노랩스 스튜디오의 출시 소식(광고성 정보)을 이메일로 한 번 받는 데 동의합니다.</span></label>
     <p class="small" id="top-consent">이메일, 보신 페이지와 광고, 남겨 주신 답은 출시 소식을 한 번 보내고 어떤 아이디어를 좋아하시는지 알아보는 데 씁니다. 미국 회사 Cloudflare가 미국에서 맡아 보관합니다. 소식을 보낸 지 한 달 뒤에 지우고, 늦어도 조사가 끝나고 12개월 안에 지웁니다. 동의하지 않으셔도 되지만, 그러면 출시 소식을 보내 드릴 수 없습니다. <a href="/ko/privacy" target="_blank" rel="noopener">개인정보 처리방침</a></p>
     <p class="err" id="top-err" role="alert"></p>
@@ -37,7 +37,7 @@
   <form data-answer novalidate hidden>
     <p class="ask" tabindex="-1" data-joined>신청을 받았습니다.</p>
     <label for="top-q">어떤 점이 마음에 드셨나요?</label>
-    <textarea id="top-q" name="answer" rows="3" aria-describedby="top-hint top-qerr"></textarea>
+    <textarea id="top-q" name="answer" rows="3" data-max="200" aria-describedby="top-hint top-qerr"></textarea>
     <p class="count"><span id="top-hint">안 적으셔도 됩니다, 200자까지. 개인정보나 건강 이야기는 빼고 적어 주세요.</span><span data-count>0/200</span></p>
     <p class="err" id="top-qerr" role="alert"></p>
     <div class="row"><button class="btn" type="submit">보내기</button><button class="quiet" type="button" data-skip>건너뛰기</button></div>
@@ -65,7 +65,7 @@
   <form id="end-form" data-form novalidate hidden>
     <label for="end-email">이메일</label>
     <input id="end-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="name@example.com" required aria-describedby="end-err">
-    <div class="web" aria-hidden="true"><label for="end-web">이 칸은 비워 두세요</label><input id="end-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+    <div class="web" aria-hidden="true"><label for="end-web">이 칸은 비워 두세요</label><input id="end-web" name="blank" type="text" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore></div>
     <label class="agree"><input name="agree" type="checkbox" required aria-describedby="end-consent"><span>모노랩스 스튜디오의 출시 소식(광고성 정보)을 이메일로 한 번 받는 데 동의합니다.</span></label>
     <p class="small" id="end-consent">이메일, 보신 페이지와 광고, 남겨 주신 답은 출시 소식을 한 번 보내고 어떤 아이디어를 좋아하시는지 알아보는 데 씁니다. 미국 회사 Cloudflare가 미국에서 맡아 보관합니다. 소식을 보낸 지 한 달 뒤에 지우고, 늦어도 조사가 끝나고 12개월 안에 지웁니다. 동의하지 않으셔도 되지만, 그러면 출시 소식을 보내 드릴 수 없습니다. <a href="/ko/privacy" target="_blank" rel="noopener">개인정보 처리방침</a></p>
     <p class="err" id="end-err" role="alert"></p>
@@ -74,7 +74,7 @@
   <form data-answer novalidate hidden>
     <p class="ask" tabindex="-1" data-joined>신청을 받았습니다.</p>
     <label for="end-q">어떤 점이 마음에 드셨나요?</label>
-    <textarea id="end-q" name="answer" rows="3" aria-describedby="end-hint end-qerr"></textarea>
+    <textarea id="end-q" name="answer" rows="3" data-max="200" aria-describedby="end-hint end-qerr"></textarea>
     <p class="count"><span id="end-hint">안 적으셔도 됩니다, 200자까지. 개인정보나 건강 이야기는 빼고 적어 주세요.</span><span data-count>0/200</span></p>
     <p class="err" id="end-qerr" role="alert"></p>
     <div class="row"><button class="btn" type="submit">보내기</button><button class="quiet" type="button" data-skip>건너뛰기</button></div>

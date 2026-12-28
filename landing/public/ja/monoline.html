@@ -17,7 +17,7 @@
 <body class="night">
 <a class="skip" href="#main">本文へ<wbr>移動</a>
 <header class="wrap top"><span>モノライン</span><span>Monolabs Studio</span></header>
-<main id="main" class="wrap" data-page="ja/monoline" data-scene="line" data-text="{&quot;pause&quot;:&quot;一時停止&quot;,&quot;play&quot;:&quot;続きを見る&quot;,&quot;again&quot;:&quot;もう一度見る&quot;,&quot;email&quot;:&quot;メールアドレスをもう一度ご確認ください。&quot;,&quot;agree&quot;:&quot;同意いただける場合は、チェックを入れてください。&quot;,&quot;slow&quot;:&quot;ただいま混み合っています。しばらくしてからもう一度お試しください。&quot;,&quot;ended&quot;:&quot;この調査は終了しました。お立ち寄りいただき、ありがとうございました。&quot;,&quot;other&quot;:&quot;送信できませんでした。もう一度お試しください。&quot;,&quot;scene&quot;:{&quot;month&quot;:&quot;6月&quot;,&quot;day&quot;:&quot;火曜日&quot;,&quot;next&quot;:&quot;水曜日&quot;,&quot;read&quot;:&quot;読書&quot;,&quot;walk&quot;:&quot;散歩&quot;,&quot;water&quot;:&quot;水を飲む&quot;,&quot;open&quot;:&quot;すぐに開く&quot;}}">
+<main id="main" class="wrap" data-page="ja/monoline" data-scene="line" data-text="{&quot;pause&quot;:&quot;一時停止&quot;,&quot;play&quot;:&quot;続きを見る&quot;,&quot;again&quot;:&quot;もう一度見る&quot;,&quot;email&quot;:&quot;メールアドレスをもう一度ご確認ください。&quot;,&quot;agree&quot;:&quot;同意いただける場合は、チェックを入れてください。&quot;,&quot;slow&quot;:&quot;ただいま混み合っています。しばらくしてからもう一度お試しください。&quot;,&quot;ended&quot;:&quot;この調査は終了しました。お立ち寄りいただき、ありがとうございました。&quot;,&quot;closed&quot;:&quot;この調査は終了しました。お立ち寄りいただき、ありがとうございました。&quot;,&quot;other&quot;:&quot;送信できませんでした。もう一度お試しください。&quot;,&quot;scene&quot;:{&quot;month&quot;:&quot;6月&quot;,&quot;day&quot;:&quot;火曜日&quot;,&quot;next&quot;:&quot;水曜日&quot;,&quot;read&quot;:&quot;読書&quot;,&quot;walk&quot;:&quot;散歩&quot;,&quot;water&quot;:&quot;水を飲む&quot;,&quot;open&quot;:&quot;すぐに開く&quot;}}">
 <section class="hero">
 <h1>一年の<wbr>写真を、<br>一本の<wbr>線に。</h1>
 <p class="sub">今年写真を<wbr>撮った<wbr>場所が、<wbr>光る<wbr>一本の<wbr>線でつながります。</p>
@@ -28,7 +28,7 @@
   <form id="top-form" data-form novalidate hidden>
     <label for="top-email">メールアドレス</label>
     <input id="top-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="name@example.com" required aria-describedby="top-err">
-    <div class="web" aria-hidden="true"><label for="top-web">この欄は<wbr>空のままにしてください</label><input id="top-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+    <div class="web" aria-hidden="true"><label for="top-web">この欄は<wbr>空のままにしてください</label><input id="top-web" name="blank" type="text" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore></div>
     <label class="agree"><input name="agree" type="checkbox" required aria-describedby="top-consent"><span>Monolabs Studioから、<wbr>リリースのお知らせ<wbr>（広告・<wbr>宣伝メール）を<wbr>1通受け取ることに<wbr>同意します。</span></label>
     <p class="small" id="top-consent">メ⁠ー⁠ル⁠ア⁠ド⁠レ⁠ス、ご覧になったペ⁠ー⁠ジと広告、いただいたご回答は、このお知らせを1⁠通お送りすることと、どちらのア⁠イ⁠デ⁠アが好まれるかを知るために使います。保管は、ア⁠メ⁠リ⁠カの会社Cloudflareにア⁠メ⁠リ⁠カ国内で任せています。お知らせの1⁠か⁠月後に削除し、遅くとも調査が終わってから1⁠2⁠か⁠月以内に削除します。同意は任意ですが、同意がない場合はリ⁠リ⁠ー⁠スのお知らせをお送りできません。 <a href="/ja/privacy" target="_blank" rel="noopener">プライバシーポリシー</a></p>
     <p class="err" id="top-err" role="alert"></p>
@@ -37,7 +37,7 @@
   <form data-answer novalidate hidden>
     <p class="ask" tabindex="-1" data-joined>お申し込みを<wbr>受け付けました。</p>
     <label for="top-q">どんなところに<wbr>惹かれましたか？</label>
-    <textarea id="top-q" name="answer" rows="3" aria-describedby="top-hint top-qerr"></textarea>
+    <textarea id="top-q" name="answer" rows="3" data-max="200" aria-describedby="top-hint top-qerr"></textarea>
     <p class="count"><span id="top-hint">任意、<wbr>200文字まで。<wbr>個人情報や<wbr>健康に<wbr>関することは<wbr>書かないでください。</span><span data-count>0/200</span></p>
     <p class="err" id="top-qerr" role="alert"></p>
     <div class="row"><button class="btn" type="submit">送信する</button><button class="quiet" type="button" data-skip>スキップ</button></div>
@@ -65,7 +65,7 @@
   <form id="end-form" data-form novalidate hidden>
     <label for="end-email">メールアドレス</label>
     <input id="end-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="name@example.com" required aria-describedby="end-err">
-    <div class="web" aria-hidden="true"><label for="end-web">この欄は<wbr>空のままにしてください</label><input id="end-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+    <div class="web" aria-hidden="true"><label for="end-web">この欄は<wbr>空のままにしてください</label><input id="end-web" name="blank" type="text" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore></div>
     <label class="agree"><input name="agree" type="checkbox" required aria-describedby="end-consent"><span>Monolabs Studioから、<wbr>リリースのお知らせ<wbr>（広告・<wbr>宣伝メール）を<wbr>1通受け取ることに<wbr>同意します。</span></label>
     <p class="small" id="end-consent">メ⁠ー⁠ル⁠ア⁠ド⁠レ⁠ス、ご覧になったペ⁠ー⁠ジと広告、いただいたご回答は、このお知らせを1⁠通お送りすることと、どちらのア⁠イ⁠デ⁠アが好まれるかを知るために使います。保管は、ア⁠メ⁠リ⁠カの会社Cloudflareにア⁠メ⁠リ⁠カ国内で任せています。お知らせの1⁠か⁠月後に削除し、遅くとも調査が終わってから1⁠2⁠か⁠月以内に削除します。同意は任意ですが、同意がない場合はリ⁠リ⁠ー⁠スのお知らせをお送りできません。 <a href="/ja/privacy" target="_blank" rel="noopener">プライバシーポリシー</a></p>
     <p class="err" id="end-err" role="alert"></p>
@@ -74,7 +74,7 @@
   <form data-answer novalidate hidden>
     <p class="ask" tabindex="-1" data-joined>お申し込みを<wbr>受け付けました。</p>
     <label for="end-q">どんなところに<wbr>惹かれましたか？</label>
-    <textarea id="end-q" name="answer" rows="3" aria-describedby="end-hint end-qerr"></textarea>
+    <textarea id="end-q" name="answer" rows="3" data-max="200" aria-describedby="end-hint end-qerr"></textarea>
     <p class="count"><span id="end-hint">任意、<wbr>200文字まで。<wbr>個人情報や<wbr>健康に<wbr>関することは<wbr>書かないでください。</span><span data-count>0/200</span></p>
     <p class="err" id="end-qerr" role="alert"></p>
     <div class="row"><button class="btn" type="submit">送信する</button><button class="quiet" type="button" data-skip>スキップ</button></div>

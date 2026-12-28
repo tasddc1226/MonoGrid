@@ -3,3 +3,5 @@ export const IDEAS = ['monoline', 'habit-lock'];
 export const LANGS = ['en', 'ko', 'ja'];
 export const under = (lang) => (lang === 'en' ? '' : `${lang}/`);
 export const CELLS = LANGS.flatMap((lang) => IDEAS.map((idea) => ({ lang, idea, page: under(lang) + idea })));
+/** 질문의 답 길이. 문구(content.mjs 의 hint)에도 적혀 있다. */
+export const ANSWER_MAX = 200;

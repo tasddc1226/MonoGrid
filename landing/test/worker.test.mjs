@@ -5,7 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { beforeEach, test } from 'node:test';
 import * as entry from '../worker/index.mjs';
 import { AFTER_MAIL_DAYS, BACKUP_DAYS, KEEP_DAYS, deleteAfter } from '../src/keep.mjs';
-import { DAILY_CAP, PAGES, adOf, emailOf, purge } from '../worker/signup.mjs';
+import { DAILY_CAP, PAGES, adOf, emailOf, netOf, purge } from '../worker/signup.mjs';
 
 const sql = readFileSync(new URL('../migrations/0001_init.sql', import.meta.url), 'utf8');
 const source = readFileSync(new URL('../worker/signup.mjs', import.meta.url), 'utf8');
@@ -22,7 +22,9 @@ const post = (path, body, { headers = {}, cf, method = 'POST' } = {}) => {
   if (cf) Object.defineProperty(r, 'cf', { value: cf });
   return worker.fetch(r, env);
 };
-const rows = (t) => db.prepare(`SELECT * FROM ${t}`).all().map((r) => ({ ...r }));
+const query = (q) => db.prepare(q).all().map((r) => ({ ...r }));
+const rows = (t) => query(`SELECT * FROM ${t}`);
+const results = () => readFileSync(new URL('../results.sql', import.meta.url), 'utf8').split(';').slice(0, 4).map(query);
 const joined = { page: 'monoline', email: 'a@example.com', ad: 'ad1', agree: true };
 
 beforeEach(() => { db = new DatabaseSync(':memory:'); db.exec(sql); env = { DB: d1(db), TEST_END: far }; });
@@ -52,7 +54,7 @@ test('여섯 칸이 따로 저장되고 결과 SQL 이 칸별, 아이디어별�
     for (let n = 0; n <= i; n++) assert.equal((await post('join', { ...joined, page, email: `u${n}@example.com` })).status, 200);
     await post('answer', { page, email: 'u0@example.com', answer: page });
   }
-  const [cells, ideas, ads, answers] = readFileSync(new URL('../results.sql', import.meta.url), 'utf8').split(';').slice(0, 4).map((q) => db.prepare(q).all().map((r) => ({ ...r })));
+  const [cells, ideas, ads, answers] = results();
   assert.deepEqual(cells.map((r) => [r.idea, r.market, r.visits, r.joins, r.answers, r.percent]), [['monoline', 'en', 10, 1, 1, 10], ['monoline', 'ko', 10, 3, 1, 30], ['monoline', 'ja', 10, 5, 1, 50], ['habit-lock', 'en', 10, 2, 1, 20], ['habit-lock', 'ko', 10, 4, 1, 40], ['habit-lock', 'ja', 10, 6, 1, 60]]);
   assert.deepEqual(ideas.map((r) => [r.idea, r.visits, r.joins, r.answers, r.percent]), [['monoline', 30, 9, 3, 30], ['habit-lock', 30, 12, 3, 40]]);
   assert.equal(ads.length, 6); assert.deepEqual(answers.map((r) => r.answer).sort(), [...PAGES].sort()); assert.ok(!('email' in answers[0]));
@@ -72,7 +74,7 @@ test('답은 한 번, 200자까지, 신청한 이메일에만', async () => {
   assert.equal(rows('signups').length, 1); assert.equal([...rows('signups')[0].answer].length, 200);
 });
 test('숨은 칸을 채우거나 봇이면 저장하지 않는다', async () => {
-  assert.equal((await post('join', { ...joined, website: 'x' })).status, 200);
+  assert.equal((await post('join', { ...joined, blank: 'x' })).status, 200);
   assert.equal((await post('join', joined, { headers: { 'user-agent': 'python-requests/2' } })).status, 200);
   assert.equal(rows('signups').length, 0);
 });
@@ -82,7 +84,7 @@ test('횟수 제한과 하루 상한', async () => {
   const ins = db.prepare('INSERT INTO signups VALUES (?,?,?,?,NULL)');
   for (let i = 0; i < DAILY_CAP; i++) ins.run('monoline', `u${i}@example.com`, 'ad1', new Date().toISOString());
   assert.equal((await post('join', joined)).status, 429);
-  assert.equal((await post('join', { ...joined, email: 'u1@example.com' })).status, 200);
+  assert.equal((await post('join', { ...joined, email: 'u1@example.com' })).status, 429, '상한에 닿으면 이미 있는 이메일도 똑같이 답한다');
   for (const page of PAGES.slice(1)) assert.equal((await post('join', { ...joined, page })).status, 200, page);
   // 횟수도 칸마다 따로 센다: 한 칸이 막혀도 다른 칸은 된다
   const seen = {}; env.JOIN_LIMIT = env.VISIT_LIMIT = { limit: async ({ key }) => ({ success: (seen[key] = (seen[key] || 0) + 1) <= 2 }) };
@@ -131,7 +133,29 @@ test('출시를 알린 쪽은 바로 닫고 한 달 뒤에 지우며, 다른 쪽
   assert.deepEqual(rows('signups').map((r) => r.page).sort(), ['habit-lock', 'ko/monoline']);
   assert.equal((await post('join', { ...joined, page: 'ko/monoline', email: 'c@example.com' })).status, 410);
   assert.equal((await post('join', joined)).status, 410); assert.equal((await post('join', { ...joined, page: 'habit-lock', email: 'b@example.com' })).status, 200);
-  env.NOTIFIED = 'typo:2020-01-01,habit-lock,ko/monoline:'; env.TEST_END = ''; assert.deepEqual(await purge(env), []); assert.equal(rows('signups').length, 3);
+  env.NOTIFIED = 'typo:2020-01-01,habit-lock,ko/monoline:'; env.TEST_END = ''; await assert.rejects(purge(env), /NOTIFIED/); assert.equal(rows('signups').length, 3);
+});
+test('끝나는 날이 비어 있어도 보관 기간 안에 지운다', async () => {
+  await post('join', joined); env.TEST_END = ''; const day = 86400e3, last = deleteAfter(KEEP_DAYS);
+  await purge(env, Date.now() + (last - 1) * day); assert.equal(rows('signups').length, 1);
+  await purge(env, Date.now() + (last + 1) * day); assert.equal(rows('signups').length, 0);
+});
+test('출시를 알린 날이 틀리면 신청은 닫고, 다른 쪽을 지운 뒤 오류로 알린다', async () => {
+  await post('join', joined); await post('join', { ...joined, page: 'habit-lock' });
+  env.NOTIFIED = 'monoline:2020-1-1, habit-lock : 2020-01-01';
+  assert.equal((await post('join', joined)).status, 410); await assert.rejects(purge(env), /NOTIFIED/);
+  assert.deepEqual(rows('signups').map((r) => r.page), ['monoline']);
+  await post('visit', { page: 'monoline' }); assert.equal(rows('visits').length, 0, '닫힌 쪽의 방문은 세지 않는다');
+});
+test('CUBOT 휴대폰은 봇이 아니고, IPv6 는 앞 네 마디로 센다', async () => {
+  assert.equal((await post('join', joined, { headers: { 'user-agent': 'Mozilla/5.0 (Linux; Android 11; CUBOT NOTE 20) AppleWebKit/537.36 Chrome/143.0 Mobile Safari/537.36' } })).status, 200);
+  assert.equal(rows('signups').length, 1);
+  assert.equal(netOf('2001:db8:1:2:3:4:5:6'), '2001:db8:1:2'); assert.equal(netOf('2001:db8::6'), '2001:db8:0:0'); assert.equal(netOf('192.0.2.1'), '192.0.2.1');
+});
+test('방문이 세지지 않은 신청도 광고별 결과에 나온다', async () => {
+  await post('join', { ...joined, page: 'ja/monoline', ad: 'ad2' });
+  const [, ideas, ads] = results();
+  assert.equal(ideas[0].joins, 1); assert.deepEqual(ads, [{ page: 'ja/monoline', ad: 'ad2', visits: 0, joins: 1, percent: null }]);
 });
 test('오류가 나도 이메일이 답이나 기록에 남지 않는다', async (t) => {
   const seen = []; for (const k of ['log', 'error', 'warn', 'info']) t.mock.method(console, k, (...a) => seen.push(a));

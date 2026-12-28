@@ -43,7 +43,7 @@ for (const box of joins) {
     if (!yes.checked) { yes.focus(); return fail(T.agree); }
     busy(form, true);
     try {
-      const r = await post('join', { email: value, agree: true, website: form.elements.website.value });
+      const r = await post('join', { email: value, agree: true, blank: form.elements.blank.value });
       if (!r.ok) return fail(await messageFor(r), r.status === 400);
       email = value;
       for (const b of joins) show(b, b === box ? 'answer' : 'done');
@@ -51,7 +51,8 @@ for (const box of joins) {
     } catch { fail(T.other); } finally { busy(form, false); }
   });
 
-  const cut = () => { const c = [...text.value]; if (c.length > 200) text.value = c.slice(0, 200).join(''); count.textContent = `${Math.min(c.length, 200)}/200`; };
+  const max = Number(text.dataset.max);
+  const cut = () => { const c = [...text.value]; if (c.length > max) text.value = c.slice(0, max).join(''); count.textContent = `${Math.min(c.length, max)}/${max}`; };
   text.addEventListener('input', (e) => { askErr.textContent = ''; if (!e.isComposing) cut(); });
   text.addEventListener('compositionend', cut);
   ask.querySelector('[data-skip]').addEventListener('click', finish);
