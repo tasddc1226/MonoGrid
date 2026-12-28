@@ -75,7 +75,7 @@ test('답은 한 번, 200자까지, 신청한 이메일에만', async () => {
 });
 test('숨은 칸을 채우거나 봇이면 저장하지 않는다', async () => {
   assert.equal((await post('join', { ...joined, blank: 'x' })).status, 200);
-  assert.equal((await post('join', joined, { headers: { 'user-agent': 'python-requests/2' } })).status, 200);
+  assert.equal((await post('join', joined, { headers: { 'user-agent': 'python-requests/2' } })).status, 403, '사람일 수도 있으니 성공한 척하지 않는다');
   assert.equal(rows('signups').length, 0);
 });
 test('횟수 제한과 하루 상한', async () => {

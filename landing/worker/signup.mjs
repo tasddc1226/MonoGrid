@@ -79,7 +79,9 @@ async function join(req, env, b) {
   if (b.agree !== true) return reply(400, { error: 'agree' });
   if (!(await allowed(env.JOIN_LIMIT, req, 'join', b.page))) return reply(429, { error: 'slow' });
   // 숨은 칸을 채운 자동 신청에는 성공한 척 답하고 저장하지 않는다.
-  if (b.blank || isBot(req)) return reply(200, { ok: true });
+  if (b.blank) return reply(200, { ok: true });
+  // 봇처럼 보이는 요청은 사람일 수도 있으니 되지 않았다고 알린다.
+  if (isBot(req)) return reply(403, { error: 'other' });
   const now = new Date().toISOString();
   // 상한 확인과 저장을 한 문장으로 해서 동시에 와도 넘치지 않는다. 이미 있는 이메일은 그대로 둔다.
   const r = await env.DB.prepare(`INSERT INTO signups (page, email, ad, created_at)
