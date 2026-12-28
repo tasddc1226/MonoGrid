@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monoline | Monolabs Studio</title>
+<meta name="description" content="Every place you took a photo this year, connected by one glowing line.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#12151d">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/style.css">
+<script type="module" src="/assets/page.js"></script>
+<link rel="modulepreload" href="/assets/line.js">
+</head>
+<body class="night">
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap top"><span>Monoline</span><span>by Monolabs Studio</span></header>
+<main id="main" class="wrap" data-page="monoline" data-scene="line" data-text="{&quot;pause&quot;:&quot;Pause&quot;,&quot;play&quot;:&quot;Play&quot;,&quot;again&quot;:&quot;Play again&quot;,&quot;email&quot;:&quot;Please check your email address.&quot;,&quot;agree&quot;:&quot;If you agree, please check the box.&quot;,&quot;slow&quot;:&quot;Too many attempts right now. Please try again later.&quot;,&quot;ended&quot;:&quot;This test has ended. Thank you for stopping by.&quot;,&quot;other&quot;:&quot;That didn’t go through. Please try again.&quot;,&quot;scene&quot;:{&quot;month&quot;:&quot;June&quot;,&quot;day&quot;:&quot;Tuesday&quot;,&quot;next&quot;:&quot;Wednesday&quot;,&quot;read&quot;:&quot;Read&quot;,&quot;walk&quot;:&quot;Walk&quot;,&quot;water&quot;:&quot;Water&quot;,&quot;open&quot;:&quot;Open anyway&quot;}}">
+<section class="hero">
+<h1>A year of your photos, drawn as one line.</h1>
+<p class="sub">Every place you took a photo this year, connected by one glowing line.</p>
+<div class="scene"><canvas role="img" aria-label="A sample drawing. At night, one glowing line connects the places of a year. A small photo appears at each stop and stays beside its light. Tapping a light opens its photo again."></canvas><button type="button" data-motion hidden>Pause</button></div>
+<div class="join" data-join>
+  <button class="btn" type="button" data-open aria-expanded="false" aria-controls="top-form">Notify me at launch</button>
+  <p class="small" data-note>Not out yet. We’ll send one email if it launches.</p>
+  <form id="top-form" data-form novalidate hidden>
+    <label for="top-email">Your email</label>
+    <input id="top-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="name@example.com" required aria-describedby="top-err">
+    <div class="web" aria-hidden="true"><label for="top-web">Leave this empty</label><input id="top-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+    <label class="agree"><input name="agree" type="checkbox" required aria-describedby="top-consent"><span>I agree to get one promotional email from Monolabs Studio about the launch.</span></label>
+    <p class="small" id="top-consent">We use your email, the page and ad you came from, and any answer you give to send that one email and to learn which idea people like. Cloudflare, a US company, stores them for us in the United States. We delete them one month after that email, and no later than 12 months after the test ends. You don’t have to agree, but then we can’t email you about the launch. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></p>
+    <p class="err" id="top-err" role="alert"></p>
+    <button class="btn" type="submit">Notify me at launch</button>
+  </form>
+  <form data-answer novalidate hidden>
+    <p class="ask" tabindex="-1" data-joined>You’re on the list.</p>
+    <label for="top-q">What drew you to this?</label>
+    <textarea id="top-q" name="answer" rows="3" aria-describedby="top-hint top-qerr"></textarea>
+    <p class="count"><span id="top-hint">Optional, up to 200 characters. Please leave out personal or health details.</span><span data-count>0/200</span></p>
+    <p class="err" id="top-qerr" role="alert"></p>
+    <div class="row"><button class="btn" type="submit">Send</button><button class="quiet" type="button" data-skip>Skip</button></div>
+  </form>
+  <p class="ask" tabindex="-1" data-done hidden>Thank you. That’s all we need.</p>
+  <noscript><p class="small">Signing up needs JavaScript. Please open this page in Safari.</p></noscript>
+</div>
+</section>
+<ul class="points">
+<li><strong>One line, one year</strong><p>Each place you took a photo becomes a small light, joined in the order you went.</p></li>
+<li><strong>Tap a light, see the photo</strong><p>The photo you took there opens again while the rest of the line dims.</p></li>
+<li><strong>Kept on your phone</strong><p>We’re designing it so your photos and places never leave your iPhone.</p></li>
+</ul>
+<section class="faq">
+<h2>You might be wondering</h2>
+<details open><summary>Can I use it now?</summary><p>Not yet. We haven’t built it, and we want to see if people would like it first. If it launches, we’ll email you once. We keep your email for up to 12 months after this test ends.</p></details>
+<details><summary>Does it track my location?</summary><p>No. The idea is to use only the locations already saved in your photos.</p></details>
+<details><summary>How much will it cost?</summary><p>We haven’t decided yet. If it launches, we’ll include the price in our email.</p></details>
+</section>
+<section class="close">
+<h2>Even on faraway days, there was a light to come home to.</h2>
+<div class="join" data-join>
+  <button class="btn" type="button" data-open aria-expanded="false" aria-controls="end-form">Notify me at launch</button>
+  <p class="small" data-note>Not out yet. We’ll send one email if it launches.</p>
+  <form id="end-form" data-form novalidate hidden>
+    <label for="end-email">Your email</label>
+    <input id="end-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="name@example.com" required aria-describedby="end-err">
+    <div class="web" aria-hidden="true"><label for="end-web">Leave this empty</label><input id="end-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+    <label class="agree"><input name="agree" type="checkbox" required aria-describedby="end-consent"><span>I agree to get one promotional email from Monolabs Studio about the launch.</span></label>
+    <p class="small" id="end-consent">We use your email, the page and ad you came from, and any answer you give to send that one email and to learn which idea people like. Cloudflare, a US company, stores them for us in the United States. We delete them one month after that email, and no later than 12 months after the test ends. You don’t have to agree, but then we can’t email you about the launch. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></p>
+    <p class="err" id="end-err" role="alert"></p>
+    <button class="btn" type="submit">Notify me at launch</button>
+  </form>
+  <form data-answer novalidate hidden>
+    <p class="ask" tabindex="-1" data-joined>You’re on the list.</p>
+    <label for="end-q">What drew you to this?</label>
+    <textarea id="end-q" name="answer" rows="3" aria-describedby="end-hint end-qerr"></textarea>
+    <p class="count"><span id="end-hint">Optional, up to 200 characters. Please leave out personal or health details.</span><span data-count>0/200</span></p>
+    <p class="err" id="end-qerr" role="alert"></p>
+    <div class="row"><button class="btn" type="submit">Send</button><button class="quiet" type="button" data-skip>Skip</button></div>
+  </form>
+  <p class="ask" tabindex="-1" data-done hidden>Thank you. That’s all we need.</p>
+  <noscript><p class="small">Signing up needs JavaScript. Please open this page in Safari.</p></noscript>
+</div>
+</section>
+</main>
+<footer class="wrap"><span>Made by Monolabs Studio, a one-person studio.</span><a href="/privacy">Privacy</a></footer>
+</body>
+</html>
