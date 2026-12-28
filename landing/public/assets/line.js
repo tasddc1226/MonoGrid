@@ -8,13 +8,13 @@ const route = [
   [146, 124], [164, 98], [158, 64], [180, 36], [214, 34], [248, 18, 'light'], [290, 24], [312, 52], [332, 78], [312, 106], [280, 126], [246, 124], [222, 146], [194, 152],
   [188, 178], [170, 200], [182, 218, 'near'], [206, 210],
   [228, 184], [262, 176], [284, 152], [322, 150, 'light'], [344, 178], [334, 210], [344, 240], [312, 260], [276, 254], [246, 268], [212, 250], [184, 256], [164, 236],
-  [142, 230], [128, 248, 'near'], [140, 268],
-  [112, 284], [76, 276], [44, 288], [16, 268, 'light'], [22, 236], [12, 212], [34, 194], [58, 204],
+  [142, 230], [128, 248, 'near'], [140, 262],
+  [112, 273], [76, 266], [44, 274], [15, 257, 'light'], [22, 231], [12, 210], [34, 191], [58, 199],
 ];
 const nodes = route.map(([x, y]) => [x, y]), indexes = (kind) => route.flatMap((r, i) => (r[2] === kind ? [i] : []));
 const marks = indexes('light'), ends = indexes('near');
 // box 는 빛 곁에 남는 작은 사진의 가운데, 너비, 기울기
-const stops = [[72, 86, 62, -0.05], [238, 76, 78, 0.035], [294, 209, 62, -0.03], [70, 240, 50, 0.05]];
+const stops = [[72, 86, 62, -0.05], [238, 76, 78, 0.035], [294, 209, 62, -0.03], [70, 232, 46, 0.05]];
 
 const path = [], arrive = [], near = [];
 for (let i = 0; i < nodes.length - 1; i++) {
@@ -92,7 +92,7 @@ export default {
     const tap = (t - TAP + 0.35) / 0.8; if (tap > 0 && tap < 1) { c.strokeStyle = `rgba(255,236,204,${0.75 * (1 - tap)})`; c.lineWidth = 1.5; c.beginPath(); c.arc(...at[pick], 7 + 20 * tap, 0, 7); c.stroke(); }
     if (open > 0) {
       photo(c, pick, mix(stops[pick], OPEN, open), 0.88 + 0.12 * open, 0.5 * bell(t, TAP + 0.2, TAP + 0.6, TAP + 0.6, TAP + 1.4), 1 - ease(open * 1.8));
-      c.save(); c.globalAlpha = open; c.fillStyle = '#e9dfcb'; c.font = `14px ${this.words.serif}`; c.textAlign = 'center'; c.fillText(this.words.month, OPEN[0], OPEN[1] + OPEN[2] * 0.6 + 8); c.restore();
+      c.save(); c.globalAlpha = open; c.fillStyle = '#e9dfcb'; c.font = `14px ${this.words.serif}`; c.textAlign = 'center'; c.fillText(this.words.date, OPEN[0], OPEN[1] + OPEN[2] * 0.6 + 8); c.restore();
     }
   },
 };

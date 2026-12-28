@@ -23,19 +23,19 @@ h1,h2,.ask{font-family:var(--serif);font-weight:400;letter-spacing:-.018em;text-
 
 :lang(ko) body{word-break:keep-all}
 :lang(ja) body{word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
-:lang(ja) :is(.faq details p,form .agree+.small,.doc p,.doc li){word-break:normal}
 :lang(ko) h1{font-size:clamp(25px,8vw,44px);line-height:1.24}
 :lang(ja) h1{font-feature-settings:"palt";font-size:clamp(25px,8.1vw,45px);line-height:1.27;letter-spacing:0}
-:is(:lang(ko),:lang(ja)) [data-note]{text-wrap:balance}
+[data-note]{text-wrap:balance}
 :lang(ko) h2,:lang(ko) .ask{line-height:1.32}
 :lang(ja) h2,:lang(ja) .ask{line-height:1.36;letter-spacing:0}
 
 .hero{display:grid;text-align:center;justify-items:center}
-h1{font-size:clamp(31px,8.9vw,50px);line-height:1.1;margin-top:14px}
-.sub{color:var(--soft);margin-top:12px;max-width:23em;text-wrap:balance}
+h1{font-size:clamp(25px,8vw,44px);line-height:1.1;margin-top:14px}
+.sub{color:var(--soft);margin-top:12px;max-width:19em;text-wrap:balance}
 .scene{position:relative;width:calc(100% + 48px);max-width:500px;margin:6px -24px 0}
 .scene canvas{display:block;width:100%;aspect-ratio:360/300;-webkit-mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(transparent,#000 4%,#000 97%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
-.scene button{position:absolute;right:12px;bottom:0;min-width:44px;min-height:44px;padding:0 12px;border:0;background:none;color:var(--soft);font-size:13px;cursor:pointer}
+.scene button{position:absolute;right:12px;bottom:-8px;min-width:44px;min-height:44px;padding:0 12px;border:0;background:none;color:var(--soft);font-size:13px;cursor:pointer}
+.scene p{position:absolute;left:24px;bottom:-8px;color:var(--soft);font-size:13px;line-height:44px}
 
 .join{width:100%;max-width:400px;margin:8px auto 0;text-align:center}
 .btn{display:block;width:100%;min-height:56px;padding:14px 22px;border:0;border-radius:28px;background:var(--btn);color:var(--btn-ink);font-size:18px;font-weight:600;cursor:pointer;-webkit-appearance:none}
@@ -68,7 +68,7 @@ h1{font-size:clamp(31px,8.9vw,50px);line-height:1.1;margin-top:14px}
 .points li::before{content:"";position:absolute;left:6px;top:7px;width:14px;height:14px;background:var(--mark)}
 .points li:not(:last-child)::after{content:"";position:absolute;left:12.5px;top:31px;bottom:3px;width:1px;background:var(--line)}
 .points strong{display:block;font-size:19px;line-height:1.35;letter-spacing:-.01em}
-.points p{color:var(--soft);margin-top:4px}
+.points p{color:var(--soft);margin-top:4px;text-wrap:pretty}
 .night .points li::before{border-radius:50%;transform:scale(.72);box-shadow:0 0 18px 5px rgba(255,190,105,.42)}
 .night .points li:not(:last-child)::after{background:#8d7a5c}
 .morning .points li::before{border-radius:4px}

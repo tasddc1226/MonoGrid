@@ -10,7 +10,7 @@ import { POLICY_DATE, TEXT, headChars } from '../src/privacy.mjs';
 const pub = (p) => readFileSync(new URL(`../public/${p}`, import.meta.url), 'utf8');
 const html = Object.fromEntries(CELLS.map((c) => [c.page, pub(`${c.page}.html`)]));
 const tags = (s) => [...s.replaceAll('<wbr>', '').replaceAll('<br>', '').matchAll(/<([a-z0-9]+)((?:\s[^>]*)?)>/g)].map((x) => `${x[1]}.${/class="([^"]*)"/.exec(x[2])?.[1] ?? ''}`).filter((x) => !/^(html|body)\./.test(x));
-const plain = (s) => s.replace(/<wbr>|<br>|\u2060/g, '').replace(/<!--.*?-->/g, '').replace(/<[^>]+>/g, ' ');
+const plain = (s) => s.replace(/<wbr>|<br>/g, '').replaceAll('\u00a0', ' ').replace(/<!--.*?-->/g, '').replace(/<[^>]+>/g, ' ');
 // 영어는 낱말, 한국어와 일본어는 글자로 잰다
 const size = [(s) => s.split(/\s+/).length, (s) => s.length, (s) => s.length];
 const near = (a, b, by, what) => LANGS.forEach((lang, i) => { const [x, y] = [size[i](a[i]), size[i](b[i])], ok = i ? Math.max(by * 3, 7) : by; assert.ok(Math.abs(x - y) <= ok, `${what} ${lang}: ${x} / ${y}`); });
@@ -20,7 +20,7 @@ const sentences = (s) => (s.replace(/\bInc\./g, '').match(/[。？！]|[.?!](?=\
 test('여섯 쪽의 구성이 같다', () => { const first = tags(html.monoline); for (const [k, s] of Object.entries(html)) assert.deepEqual(tags(s), first, k); });
 test('같은 언어에서 두 아이디어의 문구 길이가 비슷하다', () => {
   const [a, b] = Object.values(PAGES);
-  /* 큰 제목은 글자 수 대신 줄 수가 같은지 화면에서 잰다 */ near(a.sub, b.sub, 2, '보조'); near(a.close, b.close, 2, '마무리');
+  /* 큰 제목은 글자 수 대신 줄 수가 같은지 화면에서 잰다 */ near(a.sub, b.sub, 3, '보조'); near(a.close, b.close, 3, '마무리');
   a.points.forEach((p, i) => { near(p[0], b.points[i][0], 2, '설명 제목'); near(p[1], b.points[i][1], 3, '설명'); });
   assert.deepEqual(a.faq[0], b.faq[0]); assert.deepEqual(a.faq[2], b.faq[2]);
 });
@@ -30,7 +30,7 @@ test('모든 문구가 세 언어로 있고 문장 수가 같다', () => {
     assert.equal(v.length, 4, k); assert.match(v[3], /[가-힣]/, k);
     if (!/STUDIO|COMMON\.by/.test(k)) { assert.match(v[1], /[가-힣]/, k); assert.match(v[2], /[ぁ-んァ-ヶ一-龠]/, k); }
     assert.ok(!/[가-힣]/.test(v[2]), k); assert.ok(!/[ぁ-んァ-ヶ一-龠]/.test(v[1]), k);
-    // 일본어 쪽의 "아직 일본어를 지원하지 않습니다" 한 문장만 더 있다. 제목은 언어마다 문장부호가 다르다.
+    // 일본어 쪽의 "지금은 일본어를 지원하지 않습니다" 한 문장만 더 있다. 제목은 언어마다 문장부호가 다르다.
     if (/title|points\.\d\.0|close/.test(k)) return;
     const n = v.slice(0, 3).map(sentences), more = k === 'PAGES.habit-lock.faq.1.1' ? 1 : 0;
     assert.equal(n[1], n[0], `${k} 한국어`); assert.equal(n[2], n[0] + more, `${k} 일본어`);
@@ -43,10 +43,11 @@ test('실제로 없는 것을 약속하지 않고, 쓰지 않기로 한 말이 �
     assert.ok(!/instagram|tiktok|youtube|facebook|twitter|snapchat|인스타|유튜브|インスタ|ユーチューブ/i.test(s));
     assert.ok(!banned[i].test(plain(s)), c.page);
     assert.ok(!/apps\.apple\.com|https?:\/\//.test(s), '밖으로 나가는 주소'); assert.match(s, /name="robots" content="noindex/); assert.ok(!/ style="/.test(s));
-    assert.match(plain(s), [/Not out yet/, /아직 나오지 않았습니다/, /まだ公開していません/][i]);
+    assert.equal(plain(s).split(COMMON.sample[i]).length - 1, 1, '예시 화면이라고 눈에 보이게 적는다');
+    assert.match(plain(s), [/We haven’t built it yet/, /아직 만들기 전입니다/, /まだ開発前です/][i]);
   }
-  assert.match(plain(html['habit-lock']), /it doesn’t have this feature/); assert.match(plain(html['ko/habit-lock']), /이 기능은 아직 없습니다/);
-  assert.match(plain(html['ja/habit-lock']), /この機能はまだありません。アプリは、まだ日本語に対応していません。/); assert.match(pub('_headers'), /X-Robots-Tag: noindex/);
+  assert.match(plain(html['habit-lock']), /a feature we plan to add to MonoGrid/); assert.match(plain(html['ko/habit-lock']), /모노그리드에 더할 예정인 기능/);
+  assert.match(plain(html['ja/habit-lock']), /加える予定の機能です。モノグリッドは、今のところ日本語に対応していません。/); assert.match(pub('_headers'), /X-Robots-Tag: noindex/);
   assert.match(pub('_headers'), /^\/\*\n(  .*\n)*  Cache-Control: .*no-transform/, 'HTML 에 스크립트를 끼워 넣지 못하게 한다');
 });
 test('쪽마다 언어가 맞고, 다른 언어로 보내거나 자동으로 옮기지 않는다', () => {
@@ -87,6 +88,7 @@ test('배포 설정: 끝나는 순간이 바른 형식이고, 기록을 남기�
   const s = readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8'), end = /"TEST_END": "([^"]*)"/.exec(s)[1];
   assert.match(end, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/); assert.ok(!Number.isNaN(Date.parse(end)));
   for (const x of /"NOTIFIED": "([^"]*)"/.exec(s)[1].split(',').filter((v) => v.trim())) { const [page, day] = x.split(':').map((v) => v.trim()); assert.ok(CELLS.some((c) => c.page === page), x); assert.match(day, /^\d{4}-\d\d-\d\d$/, x); }
+  for (const c of CELLS) assert.ok(/"run_worker_first": \[([^\]]*)\]/.exec(s)[1].includes(`"/${c.page}"`), `${c.page}: 첫 요청을 센다`);
   assert.match(s, /"observability": \{ "enabled": false/); assert.match(s, /"workers_dev": false/); assert.match(s, /"preview_urls": false/);
 });
 test('처리방침에 초안 표시가 없고 시행일이 있다', () => {

@@ -5,12 +5,11 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 /** 여러 언어 문구에서 한 언어를 꺼낸다. 줄바꿈 표시는 지운다. */
 export const say = (words, lang) => words[LANGS.indexOf(lang)].replace(/\n/g, lang === 'ja' ? '' : ' ');
 // 일본어는 띄어쓰기가 없어 낱말 가운데서 줄이 바뀐다. 조사 뒤처럼 말이 끊기는 곳에만 바꿀 자리(<wbr>)를 둔다.
-const GLUE = /受け取|受け付|お知らせ|申し込|立ち寄|もう一度|取り扱|混み合|動き出|書いてお送|繰り返|習慣ロック|IPアドレス|ブラウザ名/g;
+const GLUE = /受け取|受け付|お知らせ|立ち寄|もう一度|取り扱|混み合|動き出|書いてお送|繰り返|習慣ロック|取り消|訪れた場所|IPアドレス|ブラウザ名/g;
 const joinUp = (s) => s.replace(GLUE, (m) => [...m].join('\u2060'));
-const phrases = (s) => joinUp(s).replace(/(?<=[ぁ-ん、。）」・])(?<!お|ご|この|その|受け)(?!か?月)(?=[一-龠ァ-ヶA-Za-z0-9「（])|(?<=[、。])(?=[ぁ-ん])/g, '<wbr>'); // 사파리는 keep-all에서 、。 뒤도 끊지 않아 직접 넣는다
-// 긴 글은 일본어 본문의 보통 방식대로 글자 사이에서 흐르게 하고, 가타카나 낱말과 숫자+단위만 붙여 둔다(U+2060).
-const flowing = (s) => s.replace(/[ァ-ヶー]{2,8}|\d+(?:か月|日|歳|通|分|文字)/g, (m) => [...m].join('\u2060'));
-export const soft = (s, lang) => (lang !== 'ja' ? s : s.length > 60 && !/[<&]/.test(s) ? flowing(s) : phrases(s).replaceAll('\u2060', ''));
+const phrases = (s) => joinUp(s).replace(/(?<=[ぁ-ん、。）」・])(?<!お|ご|この|その|受け)(?!か?月)(?=[一-龠ァ-ヶA-Za-z0-9「（])|(?<=[、。])(?=[ぁ-ん])|(?<=を)(?=[おご])/g, '<wbr>'); // 사파리는 keep-all에서 、。 뒤도 끊지 않아 직접 넣는다
+// 한국어는 "세 개"가 두 줄로 나뉘지 않게 붙인다.
+export const soft = (s, lang) => (lang === 'ko' ? s.replace(/([한두세네]) (?=[개번잔])/g, '$1\u00a0') : lang === 'en' ? s : phrases(s).replaceAll('\u2060', ''));
 const FONT = { en: 'newsreader', ko: 'head-ko', ja: 'head-ja' };
 
 export const shell = ({ lang, theme, title, desc, body, scripts = '' }) => `<!doctype html>
@@ -72,7 +71,7 @@ function landing({ lang, idea, page }) {
 <section class="hero">
 <h1>${t(p.title)}</h1>
 <p class="sub">${t(p.sub)}</p>
-<div class="scene"><canvas role="img" aria-label="${a(p.sceneAlt)}"></canvas><button type="button" data-motion hidden>${t(C.pause)}</button></div>
+<div class="scene"><canvas role="img" aria-label="${a(p.sceneAlt)}"></canvas><button type="button" data-motion hidden>${t(C.pause)}</button><p>${t(C.sample)}</p></div>
 ${join('top', t, C, lang)}
 </section>
 <ul class="points">
