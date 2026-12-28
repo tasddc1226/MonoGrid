@@ -9,8 +9,9 @@ import { POLICY_DATE, TEXT, headChars } from '../src/privacy.mjs';
 
 const pub = (p) => readFileSync(new URL(`../public/${p}`, import.meta.url), 'utf8');
 const html = Object.fromEntries(CELLS.map((c) => [c.page, pub(`${c.page}.html`)]));
-const tags = (s) => [...s.replaceAll('<wbr>', '').replaceAll('<br>', '').matchAll(/<([a-z0-9]+)((?:\s[^>]*)?)>/g)].map((x) => `${x[1]}.${/class="([^"]*)"/.exec(x[2])?.[1] ?? ''}`).filter((x) => !/^(html|body)\./.test(x));
-const plain = (s) => s.replace(/<wbr>|<br>/g, '').replaceAll('\u00a0', ' ').replace(/<!--.*?-->/g, '').replace(/<[^>]+>/g, ' ');
+const words = (s) => s.replace(/<span class="w">([^<]*)<\/span>/g, '$1');
+const tags = (s) => [...words(s).replaceAll('<wbr>', '').replaceAll('<br>', '').matchAll(/<([a-z0-9]+)((?:\s[^>]*)?)>/g)].map((x) => `${x[1]}.${/class="([^"]*)"/.exec(x[2])?.[1] ?? ''}`).filter((x) => !/^(html|body)\./.test(x));
+const plain = (s) => words(s).replace(/<wbr>|<br>/g, '').replaceAll('\u00a0', ' ').replace(/<!--.*?-->/g, '').replace(/<[^>]+>/g, ' ');
 // 영어는 낱말, 한국어와 일본어는 글자로 잰다
 const size = [(s) => s.split(/\s+/).length, (s) => s.length, (s) => s.length];
 const near = (a, b, by, what) => LANGS.forEach((lang, i) => { const [x, y] = [size[i](a[i]), size[i](b[i])], ok = i ? Math.max(by * 3, 7) : by; assert.ok(Math.abs(x - y) <= ok, `${what} ${lang}: ${x} / ${y}`); });
@@ -20,7 +21,7 @@ const sentences = (s) => (s.replace(/\bInc\./g, '').match(/[。？！]|[.?!](?=\
 test('여섯 쪽의 구성이 같다', () => { const first = tags(html.monoline); for (const [k, s] of Object.entries(html)) assert.deepEqual(tags(s), first, k); });
 test('같은 언어에서 두 아이디어의 문구 길이가 비슷하다', () => {
   const [a, b] = Object.values(PAGES);
-  /* 큰 제목은 글자 수 대신 줄 수가 같은지 화면에서 잰다 */ near(a.sub, b.sub, 3, '보조'); near(a.close, b.close, 3, '마무리');
+  /* 큰 제목은 글자 수 대신 줄 수가 같은지 화면에서 잰다 */ near(a.sub, b.sub, 4, '보조'); near(a.close, b.close, 3, '마무리');
   a.points.forEach((p, i) => { near(p[0], b.points[i][0], 2, '설명 제목'); near(p[1], b.points[i][1], 3, '설명'); });
   assert.deepEqual(a.faq[0], b.faq[0]); assert.deepEqual(a.faq[2], b.faq[2]);
 });

@@ -21,14 +21,14 @@ const glyph = {
 const mark = (c, name, x, y, color, s = 1, a = 1) => { c.save(); c.globalAlpha *= a; c.translate(x, y); c.scale(s, s); c.fillStyle = c.strokeStyle = color; glyph[name](c); c.restore(); };
 const ring = (c, x, y, u) => { if (u > 0 && u < 1) { c.strokeStyle = `rgba(27,30,34,${0.4 * (1 - u)})`; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, 9 + 18 * u, 0, 7); c.stroke(); } };
 
-// 앱 하나. open 0 은 잠긴 모습, 1 은 풀린 모습(오른쪽 위에 열린 자물쇠가 붙는다)
+// 앱 하나. open 0 은 흐리고 잠긴 모습, 1 은 풀린 모습. 오른쪽 위의 자물쇠가 함께 열린다
 function app(c, color, icon, x, y, open, size = 1) {
   const u = Math.min(1, Math.max(0, open)), s = (0.92 + 0.08 * pop(u)) * size;
   c.save(); c.translate(x, y); c.scale(s, s);
-  c.fillStyle = '#dedbd5'; box(c, -24, -24, 48, 48, 13); c.fill();
-  if (u > 0) { c.save(); c.globalAlpha *= ease(u); c.shadowColor = color; c.shadowBlur = 16 * c.getTransform().a * ease(u); c.fillStyle = color; c.fill(); c.restore(); }
-  mark(c, 'lock', 0, 0, '#8b8780', 1, 1 - ease(u * 1.6)); mark(c, icon, 0, 0, '#fffdf8', 1, ease(u * 1.6 - 0.6));
-  const b = pop(u * 2 - 1); if (u > 0.5) { c.save(); c.translate(21, -21); c.scale(b, b); c.fillStyle = '#fffefb'; c.beginPath(); c.arc(0, 0, 11.5, 0, 7); c.fill(); mark(c, 'unlock', 0, 1, '#1b1e22', 0.66); c.restore(); }
+  c.fillStyle = '#e6e3dd'; box(c, -24, -24, 48, 48, 13); c.fill();
+  c.save(); c.globalAlpha *= 0.3 + 0.7 * ease(u); if (u > 0) { c.shadowColor = color; c.shadowBlur = 16 * c.getTransform().a * ease(u); } c.fillStyle = color; c.fill(); c.restore();
+  mark(c, icon, 0, 0, '#fffdf8', 1, 0.8 + 0.2 * ease(u));
+  const b = u > 0 && u < 1 ? 1 + 0.25 * Math.sin(Math.PI * u) : 1; c.translate(21, -21); c.scale(b, b); c.fillStyle = '#fffefb'; c.beginPath(); c.arc(0, 0, 11.5, 0, 7); c.fill(); mark(c, u > 0.5 ? 'unlock' : 'lock', 0, u > 0.5 ? 1 : -0.5, '#1b1e22', 0.66);
   c.restore();
 }
 

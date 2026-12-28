@@ -2,7 +2,7 @@
 import { LANGS, under } from './cells.mjs';
 import { COMMON, PAGES, SCENE, STUDIO } from './content.mjs';
 import { AFTER_MAIL_DAYS, BACKUP_DAYS, KEEP_DAYS, keepText } from './keep.mjs';
-import { say, shell, soft } from './page.mjs';
+import { long, say, shell, soft } from './page.mjs';
 
 // 시행일. 내용을 고치면 함께 바꾼다.
 export const POLICY_DATE = ['December 28, 2026', '2026년 12월 28일', '2026年12月28日'];
@@ -55,7 +55,7 @@ export const TEXT = {
 };
 
 const page = (lang, title, desc, body) => shell({ lang, theme: 'morning', title: `${title} | ${say(STUDIO, lang)}`, desc, body: `<main class="wrap doc">${body}</main>` });
-const inTags = (html, lang) => html.replace(/>[^<]+</g, (m) => `>${soft(m.slice(1, -1), lang)}<`);
+const inTags = (html, lang) => html.replace(/<h[12]>[^<]+<|>[^<]+</g, (m) => { const i = m.indexOf('>') + 1; return `${m.slice(0, i)}${(i > 1 ? soft : long)(m.slice(i, -1), lang)}<`; });
 export const privacyPages = Object.fromEntries(LANGS.map((lang) => {
   const [title, desc, intro, parts] = TEXT[lang];
   return [`${under(lang)}privacy.html`, page(lang, title, desc, inTags(`<h1>${title}</h1>${intro}${parts.map(([h, b]) => `<h2>${h}</h2>${b}`).join('\n')}`, lang))];

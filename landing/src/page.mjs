@@ -10,6 +10,8 @@ const joinUp = (s) => s.replace(GLUE, (m) => [...m].join('\u2060'));
 const phrases = (s) => joinUp(s).replace(/(?<=[ぁ-ん、。）」・])(?<!お|ご|この|その|受け)(?!か?月)(?=[一-龠ァ-ヶA-Za-z0-9「（])|(?<=[、。])(?=[ぁ-ん])|(?<=を)(?=[おご])/g, '<wbr>'); // 사파리는 keep-all에서 、。 뒤도 끊지 않아 직접 넣는다
 // 한국어는 "세 개"가 두 줄로 나뉘지 않게 붙인다.
 export const soft = (s, lang) => (lang === 'ko' ? s.replace(/([한두세네]) (?=[개번잔])/g, '$1\u00a0') : lang === 'en' ? s : phrases(s).replaceAll('\u2060', ''));
+/** 설명, 답, 동의, 처리방침처럼 긴 글. 일본어는 폭을 채워 흐르게 하고 가타카나 낱말, 숫자와 단위, 문장 끝만 묶는다(.w). */
+export const long = (s, lang) => (lang !== 'ja' ? soft(s, lang) : s.replace(/[ァ-ヶー]{2,8}|\d+(?:か月|日|歳|通|分|つ|文字)|[ぁ-ん]{1,3}。/g, '<span class="w">$&</span>'));
 const FONT = { en: 'newsreader', ko: 'head-ko', ja: 'head-ja' };
 
 export const shell = ({ lang, theme, title, desc, body, scripts = '' }) => `<!doctype html>
@@ -33,7 +35,7 @@ ${body}
 `;
 
 // 신청 칸. 두 쪽, 위아래 두 자리에서 같은 것을 쓴다.
-const join = (id, t, C, lang) => `<div class="join" data-join>
+const join = (id, t, body, C, lang) => `<div class="join" data-join>
   <button class="btn" type="button" data-open aria-expanded="false" aria-controls="${id}-form">${t(C.cta)}</button>
   <p class="small" data-note>${t(C.note)}</p>
   <form id="${id}-form" data-form novalidate hidden>
@@ -41,7 +43,7 @@ const join = (id, t, C, lang) => `<div class="join" data-join>
     <input id="${id}-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="name@example.com" required aria-describedby="${id}-err">
     <div class="web" aria-hidden="true"><label for="${id}-web">${t(C.trap)}</label><input id="${id}-web" name="blank" type="text" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore></div>
     <label class="agree"><input name="agree" type="checkbox" required aria-describedby="${id}-consent"><span>${t(C.agree)}</span></label>
-    <p class="small" id="${id}-consent">${t(C.consent)} <a href="/${under(lang)}privacy" target="_blank" rel="noopener">${t(C.privacy)}</a></p>
+    <p class="small" id="${id}-consent">${body(C.consent)} <a href="/${under(lang)}privacy" target="_blank" rel="noopener">${t(C.privacy)}</a></p>
     <p class="err" id="${id}-err" role="alert"></p>
     <button class="btn" type="submit">${t(C.cta)}</button>
   </form>
@@ -59,6 +61,7 @@ const join = (id, t, C, lang) => `<div class="join" data-join>
 
 function landing({ lang, idea, page }) {
   const p = PAGES[idea], C = COMMON, plain = (words) => say(words, lang), a = (words) => esc(plain(words));
+  const body = (words) => long(esc(words[LANGS.indexOf(lang)]), lang);
   const t = (words) => soft(words[LANGS.indexOf(lang)].split('\n').map(esc).join('<br>'), lang);
   const text = { pause: C.pause, play: C.play, again: C.again, email: C.errEmail, agree: C.errAgree, slow: C.errSlow, ended: C.errEnded, closed: C.errEnded, other: C.errOther };
   const all = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, plain(v)]));
@@ -72,18 +75,18 @@ function landing({ lang, idea, page }) {
 <h1>${t(p.title)}</h1>
 <p class="sub">${t(p.sub)}</p>
 <div class="scene"><canvas role="img" aria-label="${a(p.sceneAlt)}"></canvas><button type="button" data-motion hidden>${t(C.pause)}</button><p>${t(C.sample)}</p></div>
-${join('top', t, C, lang)}
+${join('top', t, body, C, lang)}
 </section>
 <ul class="points">
-${p.points.map(([h, d]) => `<li><strong>${t(h)}</strong><p>${t(d)}</p></li>`).join('\n')}
+${p.points.map(([h, d]) => `<li><strong>${t(h)}</strong><p>${body(d)}</p></li>`).join('\n')}
 </ul>
 <section class="faq">
 <h2>${t(C.faqTitle)}</h2>
-${p.faq.map(([q, a], i) => `<details${i ? '' : ' open'}><summary>${t(q)}</summary><p>${t(a)}</p></details>`).join('\n')}
+${p.faq.map(([q, a], i) => `<details${i ? '' : ' open'}><summary>${t(q)}</summary><p>${body(a)}</p></details>`).join('\n')}
 </section>
 <section class="close">
 <h2>${t(p.close)}</h2>
-${join('end', t, C, lang)}
+${join('end', t, body, C, lang)}
 </section>
 </main>
 <footer class="wrap"><span>${t(C.footer)}</span><a href="/${under(lang)}privacy">${t(C.privacy)}</a></footer>`,

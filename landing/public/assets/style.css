@@ -23,6 +23,8 @@ h1,h2,.ask{font-family:var(--serif);font-weight:400;letter-spacing:-.018em;text-
 
 :lang(ko) body{word-break:keep-all}
 :lang(ja) body{word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
+:lang(ja) :is(.points p,.faq details p,form .agree+.small,.doc p,.doc li){word-break:normal;text-wrap:wrap}
+.w{white-space:nowrap}
 :lang(ko) h1{font-size:clamp(25px,8vw,44px);line-height:1.24}
 :lang(ja) h1{font-feature-settings:"palt";font-size:clamp(25px,8.1vw,45px);line-height:1.27;letter-spacing:0}
 [data-note]{text-wrap:balance}
@@ -30,7 +32,7 @@ h1,h2,.ask{font-family:var(--serif);font-weight:400;letter-spacing:-.018em;text-
 :lang(ja) h2,:lang(ja) .ask{line-height:1.36;letter-spacing:0}
 
 .hero{display:grid;text-align:center;justify-items:center}
-h1{font-size:clamp(25px,8vw,44px);line-height:1.1;margin-top:14px}
+h1{font-size:clamp(23px,7.2vw,41px);line-height:1.1;margin-top:14px}
 .sub{color:var(--soft);margin-top:12px;max-width:19em;text-wrap:balance}
 .scene{position:relative;width:calc(100% + 48px);max-width:500px;margin:6px -24px 0}
 .scene canvas{display:block;width:100%;aspect-ratio:360/300;-webkit-mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(transparent,#000 4%,#000 97%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
@@ -85,9 +87,9 @@ h2{font-size:30px;line-height:1.16}
 .faq h2{margin-bottom:12px}
 
 .close{margin-top:92px;text-align:center}
-.close h2{font-size:clamp(30px,8.2vw,42px);max-width:12em;margin:0 auto 26px}
+.close h2{font-size:clamp(26px,8.2vw,42px);max-width:12em;margin:0 auto 26px}
 :lang(ko) .close h2{font-size:clamp(25px,7.7vw,38px)}
-:lang(ja) .close h2{font-size:clamp(26px,8vw,38px)}
+:lang(ja) .close h2{font-feature-settings:"palt";font-size:clamp(26px,8vw,38px)}
 footer.wrap{margin-top:84px;padding:22px 24px calc(30px + env(safe-area-inset-bottom));color:var(--soft);font-size:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 20px}
 footer a{display:inline-flex;align-items:center;min-height:44px}
 
@@ -99,6 +101,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
   .hero .join>.btn{width:auto;min-width:280px}
   .points{max-width:none;grid-template-columns:repeat(3,1fr);column-gap:36px;margin-top:96px}
   .points li,.points li:last-child{padding:36px 0 0}
+  :lang(en) .points p{min-height:3lh}
   .points li::before{left:0;top:0}
   .points li:not(:last-child)::after{left:28px;right:-26px;top:7px;bottom:auto;width:auto;height:1px}
   .faq{max-width:640px;margin-top:112px}.close{margin-top:120px}
