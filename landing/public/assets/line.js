@@ -1,35 +1,31 @@
 // 모노라인 장면. 길은 지어낸 점이고, 그림은 landing/art/photos.mjs 로 직접 그린 것이다. 어느 실제 장소와도 관계없다.
 const HOME = [132, 200];
-// 한 줄로 이어진 길. 'light' 는 사진을 찍은 곳, 'near' 는 집 가까이의 짧은 길 끝.
+// 한 줄로 이어진 길. 'light' 는 사진을 찍은 곳이고, 첫 빛에서 시작해 마지막 빛에서 끝난다.
 const route = [
-  [82, 190, 'near'], [104, 198], [126, 188], [148, 200, 'near'], [134, 214], [108, 210], [92, 186],
-  [70, 166], [36, 154], [22, 124], [36, 96], [22, 66], [38, 36], [72, 26, 'light'], [104, 38], [112, 66], [128, 92], [116, 122], [130, 148], [124, 170],
-  [144, 180], [170, 174, 'near'], [164, 150],
-  [146, 124], [164, 98], [158, 64], [180, 36], [214, 34], [248, 18, 'light'], [290, 24], [312, 52], [332, 78], [312, 106], [280, 126], [246, 124], [222, 146], [194, 152],
-  [188, 178], [170, 200], [182, 218, 'near'], [206, 210],
-  [228, 184], [262, 176], [284, 152], [322, 150, 'light'], [344, 178], [334, 210], [344, 240], [312, 260], [276, 254], [246, 268], [212, 250], [184, 256], [164, 236],
-  [142, 230], [128, 248, 'near'], [140, 268],
-  [112, 284], [76, 276], [44, 288], [16, 268, 'light'], [22, 236], [12, 212], [34, 194], [58, 204],
+  [18, 142, 'light'], [26, 116], [18, 90], [30, 66], [22, 44], [40, 28], [72, 24], [104, 36], [114, 64], [128, 90], [118, 120], [130, 146], [154, 152], [168, 132],
+  [152, 106], [166, 82], [158, 54], [180, 34], [214, 32], [248, 18, 'light'], [290, 24], [314, 50], [332, 78], [312, 104], [280, 120], [246, 124], [220, 142],
+  [190, 150], [178, 172], [194, 194], [222, 190], [248, 172], [284, 158], [322, 156, 'light'], [344, 180], [334, 210], [344, 240], [312, 260], [276, 254], [246, 268], [212, 250],
+  [180, 258], [148, 252], [112, 271], [76, 266], [44, 274], [18, 258], [22, 232], [12, 208], [28, 188], [56, 182, 'light'],
 ];
-const nodes = route.map(([x, y]) => [x, y]), indexes = (kind) => route.flatMap((r, i) => (r[2] === kind ? [i] : []));
-const marks = indexes('light'), ends = indexes('near');
+const nodes = route.map(([x, y]) => [x, y]), marks = route.flatMap((r, i) => (r[2] ? [i] : []));
 // box 는 빛 곁에 남는 작은 사진의 가운데, 너비, 기울기
-const stops = [[72, 86, 62, -0.05], [238, 76, 78, 0.035], [294, 209, 62, -0.03], [70, 240, 50, 0.05]];
+const stops = [[72, 86, 62, -0.05], [238, 76, 78, 0.035], [294, 209, 62, -0.03], [72, 230, 46, 0.05]];
 
-const path = [], arrive = [], near = [];
+const path = [], arrive = [];
 for (let i = 0; i < nodes.length - 1; i++) {
   const [a, b, c, d] = [nodes[i - 1] || nodes[i], nodes[i], nodes[i + 1], nodes[i + 2] || nodes[i + 1]];
-  if (marks.includes(i)) arrive.push(path.length); if (ends.includes(i)) near.push(path.length);
+  if (marks.includes(i)) arrive.push(path.length);
   for (let j = 0; j < 14; j++) {
     const t = j / 14, f = (k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t);
     path.push([f(0), f(1)]);
   }
 }
+arrive.push(path.length); path.push(nodes.at(-1));
 const far = [0]; for (let i = 1; i < path.length; i++) far.push(far[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
 const total = far.at(-1);
 
 // 사진이 있는 곳에 닿을 때마다 느려진다
-const keys = [[0.2, 0], ...arrive.map((i, n) => [[2.3, 4.7, 6.9, 8.5][n], far[i] / total]), [9.8, 1]];
+const keys = arrive.map((i, n) => [[0.8, 3.7, 6.4, 9][n], far[i] / total]);
 const ease = (x) => { const v = Math.min(1, Math.max(0, x)); return v * v * (3 - 2 * v); };
 const progress = (t) => { if (t <= keys[0][0]) return 0; for (let i = 1; i < keys.length; i++) if (t < keys[i][0]) { const [a, b] = [keys[i - 1], keys[i]]; const u = (t - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * (ease(u) * 0.75 + u * 0.25); } return 1; };
 
@@ -81,18 +77,17 @@ export default {
     glow(c, HOME[0], HOME[1], 102, 0.05 + 0.05 * p, '120,140,200');
     // 닿으면 크게 떠올랐다가 빛 곁의 작은 사진으로 남는다. 선은 그 위로 지나간다.
     stops.forEach((box, n) => {
-      const k = keys[n + 1][0], on = ease((t - k + 0.35) / 0.7), rest = ease((t - k - 0.7) / 0.9);
+      const k = keys[n][0], on = ease((t - k + 0.35) / 0.7), rest = ease((t - k - 0.7) / 0.9);
       if (n === pick && open > 0) return;
       photo(c, n, [box[0], box[1], box[2] * (1.5 - 0.5 * rest), box[3]], on * (0.94 - 0.06 * rest) * (1 - 0.7 * open), 1 - ease((t - k + 0.1) / 0.8), rest);
     });
     const pen = drawLine(c, p, dim);
-    near.forEach((i) => { const on = ease((p * total - far[i] + 4) / 8); if (on > 0) { c.save(); c.globalAlpha = 0.8 * on * dim; c.fillStyle = '#ffe2ad'; c.beginPath(); c.arc(...path[i], 1.5, 0, 7); c.fill(); c.restore(); } });
-    arrive.forEach((i, n) => { const on = ease((p * total - far[i] + 6) / 12); if (on > 0) drawLight(c, n, on * (n === pick ? 1 : dim), 1 + 0.5 * bell(t, keys[n + 1][0] - 0.3, keys[n + 1][0], keys[n + 1][0] + 0.4, keys[n + 1][0] + 1.3)); });
+    arrive.forEach((i, n) => { const on = ease((p * total - Math.min(far[i], total - 6) + 6) / 12); if (on > 0) drawLight(c, n, on * (n === pick ? 1 : dim), 1 + 0.5 * bell(t, keys[n][0] - 0.3, keys[n][0], keys[n][0] + 0.4, keys[n][0] + 1.3)); });
     if (p > 0 && p < 1) { c.save(); c.globalCompositeOperation = 'lighter'; glow(c, pen[0], pen[1], 26, 0.85); glow(c, pen[0], pen[1], 7, 1, '255,240,214'); c.restore(); }
     const tap = (t - TAP + 0.35) / 0.8; if (tap > 0 && tap < 1) { c.strokeStyle = `rgba(255,236,204,${0.75 * (1 - tap)})`; c.lineWidth = 1.5; c.beginPath(); c.arc(...at[pick], 7 + 20 * tap, 0, 7); c.stroke(); }
     if (open > 0) {
       photo(c, pick, mix(stops[pick], OPEN, open), 0.88 + 0.12 * open, 0.5 * bell(t, TAP + 0.2, TAP + 0.6, TAP + 0.6, TAP + 1.4), 1 - ease(open * 1.8));
-      c.save(); c.globalAlpha = open; c.fillStyle = '#e9dfcb'; c.font = `14px ${this.words.serif}`; c.textAlign = 'center'; c.fillText(this.words.month, OPEN[0], OPEN[1] + OPEN[2] * 0.6 + 8); c.restore();
+      c.save(); c.globalAlpha = open; c.fillStyle = '#e9dfcb'; c.font = `14px ${this.words.serif}`; c.textAlign = 'center'; c.fillText(this.words.date, OPEN[0], OPEN[1] + OPEN[2] * 0.6 + 8); c.restore();
     }
   },
 };

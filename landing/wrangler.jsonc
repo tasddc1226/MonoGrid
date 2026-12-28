@@ -11,7 +11,9 @@
   "assets": {
     "directory": "./public",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*"]
+    "binding": "ASSETS",
+    // 여섯 쪽은 첫 요청을 세려고 Worker 를 먼저 거친다. 나머지 파일은 바로 나간다.
+    "run_worker_first": ["/api/*", "/monoline", "/habit-lock", "/ko/monoline", "/ko/habit-lock", "/ja/monoline", "/ja/habit-lock"]
   },
   // 요청 기록에는 IP 와 주소창 값이 남을 수 있어 끈다.
   "observability": { "enabled": false, "logs": { "enabled": false, "invocation_logs": false } },

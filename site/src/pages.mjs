@@ -1,8 +1,8 @@
 import { brief, link, mail, mailTo, page, shots, SITE, BRAND, OFFSIDE_PRIVACY } from './common.mjs';
 
 // 처리방침을 고치면 이 날짜도 함께 고친다
-const POLICY_DATE = '2026년 12월 18일';
-const POLICY_BEFORE = '2026년 12월 17일';
+const POLICY_DATE = '2026년 12월 28일';
+const POLICY_BEFORE = '2026년 12월 18일';
 
 const row = (title, html) => `<section class="row"><h2>${title}</h2><div>${html}</div></section>`;
 const steps = (items) => `<ol class="steps">${items.map(([lead, text]) => `<li><strong>${lead}</strong> ${text}</li>`).join('')}</ol>`;
