@@ -1,0 +1,26 @@
+-- 결과 보기. 하나씩 돌린다: npx wrangler d1 execute DB --remote --command "<아래 한 문장>"
+
+-- 1. 여섯 칸: 아이디어 × 언어
+WITH cells(page, idea, market) AS (VALUES
+  ('monoline', 'monoline', 'en'), ('ko/monoline', 'monoline', 'ko'), ('ja/monoline', 'monoline', 'ja'),
+  ('habit-lock', 'habit-lock', 'en'), ('ko/habit-lock', 'habit-lock', 'ko'), ('ja/habit-lock', 'habit-lock', 'ja')),
+  a AS (SELECT page, count AS visits, 0 AS joins, 0 AS answers FROM visits UNION ALL SELECT page, 0, 1, answer IS NOT NULL FROM signups)
+SELECT idea, market, COALESCE(SUM(visits), 0) AS visits, COALESCE(SUM(joins), 0) AS joins, COALESCE(SUM(answers), 0) AS answers, ROUND(100.0 * SUM(joins) / NULLIF(SUM(visits), 0), 1) AS percent
+FROM cells LEFT JOIN a USING (page) GROUP BY page ORDER BY idea DESC, instr('en ko ja', market);
+
+-- 2. 아이디어별 합계(세 언어를 더함). 언어마다 방문 수가 다르면 비율이 치우치므로 1번을 먼저 본다.
+WITH a AS (SELECT page, count AS visits, 0 AS joins, 0 AS answers FROM visits UNION ALL SELECT page, 0, 1, answer IS NOT NULL FROM signups)
+SELECT CASE WHEN page LIKE '%monoline' THEN 'monoline' ELSE 'habit-lock' END AS idea, SUM(visits) AS visits, SUM(joins) AS joins, SUM(answers) AS answers, ROUND(100.0 * SUM(joins) / NULLIF(SUM(visits), 0), 1) AS percent
+FROM a GROUP BY 1 ORDER BY 1 DESC;
+
+-- 3. 칸과 광고별. 방문이 세지지 않은 신청도 빠지지 않게 두 표를 이어 붙여 더한다.
+WITH a AS (SELECT page, ad, count AS visits, 0 AS joins FROM visits UNION ALL SELECT page, ad, 0, 1 FROM signups)
+SELECT page, ad, SUM(visits) AS visits, SUM(joins) AS joins, ROUND(100.0 * SUM(joins) / NULLIF(SUM(visits), 0), 1) AS percent
+FROM a GROUP BY page, ad ORDER BY page, ad;
+
+-- 4. 답 읽기(이메일 없이)
+SELECT page, answer FROM signups WHERE answer IS NOT NULL ORDER BY page, created_at;
+
+-- 5. 칸별, 시간대별 신청 수(한국 시각). 한 칸에 갑자기 몰린 때를 본다. 저장된 신청 시각만 쓴다.
+SELECT page, strftime('%Y-%m-%d %H:00', created_at, '+9 hours') AS hour_kst, COUNT(*) AS joins, COUNT(answer) AS answers
+FROM signups GROUP BY page, hour_kst ORDER BY hour_kst DESC, joins DESC;

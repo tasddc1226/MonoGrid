@@ -1,0 +1,33 @@
+{
+  // 수요 시험용 랜딩. 홈페이지(site/)와 다른 Worker 다.
+  "name": "monolabs-landing-test",
+  "main": "worker/index.mjs",
+  // 배포할 때마다 새로 빌드해 문구와 보관 기간이 어긋난 채 올라가지 않게 한다.
+  "build": { "command": "node build.mjs" },
+  "compatibility_date": "2026-12-16",
+  "routes": [{ "pattern": "try.monolabs.kr", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  // 요청 기록에는 IP 와 주소창 값이 남을 수 있어 끈다.
+  "observability": { "enabled": false, "logs": { "enabled": false, "invocation_logs": false } },
+  "d1_databases": [
+    // 처리방침에 미국에 보관한다고 적었으므로 만들 때 --jurisdiction=us 를 붙인다. 나중에 바꿀 수 없다.
+    // database_id 는 자리만 채운 값이다. 배포할 때 만든 값으로 바꾼다.
+    { "binding": "DB", "database_name": "monolabs-landing-test", "database_id": "00000000-0000-0000-0000-000000000000" }
+  ],
+  "ratelimits": [
+    { "name": "JOIN_LIMIT", "namespace_id": "7101", "simple": { "limit": 10, "period": 60 } },
+    // 통신사 한 IP 를 여럿이 함께 쓰므로 방문은 넉넉하게 둔다.
+    { "name": "VISIT_LIMIT", "namespace_id": "7102", "simple": { "limit": 100, "period": 60 } }
+  ],
+  // TEST_END: 시험이 끝나는 순간(UTC, YYYY-MM-DDTHH:MM:SSZ). 지금 값은 한국 시각 2027-02-28 23:59:59. 비어 있거나 형식이 틀리면 신청을 받지 않는다. 지우는 날이 이 값으로 정해진다.
+  // NOTIFIED: 출시 메일을 보낸 쪽과 보낸 날(예: "monoline:2027-05-01, ko/monoline:2027-05-01"). 넣고 배포하면 신청을 닫고, 한 달 뒤 그 쪽의 신청을 지운다.
+  // 이메일을 가지고 있는 기간은 src/keep.mjs 에서 정한다.
+  "vars": { "TEST_END": "2027-02-28T14:59:59Z", "NOTIFIED": "" },
+  "triggers": { "crons": ["17 3 * * *"] }
+}
