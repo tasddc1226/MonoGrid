@@ -20,3 +20,7 @@ FROM a GROUP BY page, ad ORDER BY page, ad;
 
 -- 4. 답 읽기(이메일 없이)
 SELECT page, answer FROM signups WHERE answer IS NOT NULL ORDER BY page, created_at;
+
+-- 5. 칸별, 시간대별 신청 수(한국 시각). 한 칸에 갑자기 몰린 때를 본다. 저장된 신청 시각만 쓴다.
+SELECT page, strftime('%Y-%m-%d %H:00', created_at, '+9 hours') AS hour_kst, COUNT(*) AS joins, COUNT(answer) AS answers
+FROM signups GROUP BY page, hour_kst ORDER BY hour_kst DESC, joins DESC;

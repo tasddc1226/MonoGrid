@@ -24,7 +24,7 @@ const post = (path, body, { headers = {}, cf, method = 'POST' } = {}) => {
 };
 const query = (q) => db.prepare(q).all().map((r) => ({ ...r }));
 const rows = (t) => query(`SELECT * FROM ${t}`);
-const results = () => readFileSync(new URL('../results.sql', import.meta.url), 'utf8').split(';').slice(0, 4).map(query);
+const results = () => readFileSync(new URL('../results.sql', import.meta.url), 'utf8').split(';').slice(0, 5).map(query);
 const joined = { page: 'monoline', email: 'a@example.com', ad: 'ad1', agree: true };
 
 beforeEach(() => { db = new DatabaseSync(':memory:'); db.exec(sql); env = { DB: d1(db), TEST_END: far }; });
@@ -156,6 +156,11 @@ test('방문이 세지지 않은 신청도 광고별 결과에 나온다', async
   await post('join', { ...joined, page: 'ja/monoline', ad: 'ad2' });
   const [, ideas, ads] = results();
   assert.equal(ideas[0].joins, 1); assert.deepEqual(ads, [{ page: 'ja/monoline', ad: 'ad2', visits: 0, joins: 1, percent: null }]);
+});
+test('시간대별 신청 수가 한국 시각으로 나온다', () => {
+  const ins = db.prepare('INSERT INTO signups VALUES (?,?,?,?,NULL)');
+  for (const [i, at] of ['2027-01-01T14:59:59Z', '2027-01-01T15:00:00Z', '2027-01-01T15:30:00Z'].entries()) ins.run('ko/monoline', `u${i}@example.com`, 'ad1', at);
+  assert.deepEqual(results()[4], [{ page: 'ko/monoline', hour_kst: '2027-01-02 00:00', joins: 2, answers: 0 }, { page: 'ko/monoline', hour_kst: '2027-01-01 23:00', joins: 1, answers: 0 }]);
 });
 test('오류가 나도 이메일이 답이나 기록에 남지 않는다', async (t) => {
   const seen = []; for (const k of ['log', 'error', 'warn', 'info']) t.mock.method(console, k, (...a) => seen.push(a));

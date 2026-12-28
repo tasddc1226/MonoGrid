@@ -19,7 +19,7 @@ npx wrangler dev --var TEST_END:2027-02-28T14:59:59Z   # 처리방침은 /privac
 | `src/page.mjs`, `src/style.css` | 여섯 쪽이 함께 쓰는 틀 하나. 한쪽만 다르게 만들지 않는다 |
 | `src/client/line.js`, `lock.js` | 첫 화면 장면(14.6초) |
 | `worker/signup.mjs` | 신청, 답, 방문 합계, 지우기 |
-| `results.sql` | 결과 보기: 칸별, 아이디어별, 광고별 |
+| `results.sql` | 결과 보기: 칸별, 아이디어별, 광고별, 시간대별 |
 | `art/` | 예시 그림과 글꼴을 만드는 스크립트 |
 
 - 언어 전환 링크나 자동 이동을 넣지 않습니다. 넣으면 칸이 섞입니다.

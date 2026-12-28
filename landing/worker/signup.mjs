@@ -54,7 +54,7 @@ async function bodyOf(req) {
   try { const v = JSON.parse(text); return v && typeof v === 'object' && !Array.isArray(v) ? v : null; } catch { return null; }
 }
 
-// IPv6 는 한 사람이 뒤쪽 절반을 마음대로 바꿀 수 있어 앞의 네 마디(/64)만 본다.
+// IPv6 는 앞의 네 마디(/64)를 한 곳으로 본다.
 export const netOf = (ip) => {
   if (!ip.includes(':')) return ip;
   const [head, tail] = ip.split('::').map((s) => (s ? s.split(':') : []));
